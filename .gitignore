@@ -1,0 +1,38 @@
+# Runtime user data
+settings.json
+secrets.local.json
+history.json
+queue.json
+bot-sync-log.json
+library-analysis.json
+site-profiles.json
+smart-sort.json
+
+# Runtime caches and sessions
+cache/
+sessions/
+*.log
+*.tmp
+nul
+
+# Managed binaries downloaded at first run
+yt-dlp.exe
+yt-dlp
+yt-dlp_macos
+ffmpeg.exe
+ffprobe.exe
+deno.exe
+Bin/
+vendor/*
+!vendor/.gitkeep
+
+# Local agent/editor state
+.claude/
+.claude/settings.local.json
+.playwright-mcp/
+.test-output/
+.test-tools/
+tests/.tmp/
+tests/.downloads/
+tests/fixtures/*.local.json
+tests/fixtures/*.private.json

@@ -1,0 +1,44 @@
+MIT License
+
+Copyright (c) 2025 Karasuda
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+DISCLAIMER OF LIABILITY FOR MISUSE
+
+This software is a tool that interfaces with yt-dlp to download videos from
+various platforms. The software developer:
+
+1. Does NOT host, store, or distribute any downloaded content
+2. Is NOT responsible for how users choose to use this software
+3. Does NOT endorse or encourage copyright infringement
+4. Explicitly disclaims liability for any misuse of this software
+
+Users are solely responsible for:
+- Ensuring they have the legal right to download content
+- Complying with applicable copyright laws and regulations
+- Respecting the terms of service of video platforms
+- Using this software only for lawful purposes
+
+By using this software, you acknowledge that:
+- You will only download content you have the right to download
+- The software developer is not liable for your actions
+- You assume all legal risk for your use of this software

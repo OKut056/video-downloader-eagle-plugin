@@ -1,0 +1,45 @@
+[
+  {
+    "id": "youtube-age-restricted-cookie-required",
+    "site": "youtube",
+    "group": "problem-auth",
+    "url": "https://www.youtube.com/watch?v=REPLACE_ME",
+    "requiresAuth": true,
+    "volatile": true,
+    "downloadCanary": true,
+    "downloadSections": "*0:00:00-0:00:30",
+    "forceKeyframesAtCuts": false,
+    "maxFileSize": false,
+    "minDownloadBytes": 100000,
+    "downloadTimeoutMs": 180000,
+    "mediaHostContains": "googlevideo.com",
+    "extractorContains": "youtube",
+    "maxMetadataMs": 60000,
+    "maxThumbnailMs": 25000,
+    "previewCanary": false
+  },
+  {
+    "id": "private-instagram-cookie-required",
+    "site": "instagram",
+    "group": "private",
+    "url": "https://www.instagram.com/reel/REPLACE_ME/",
+    "requiresAuth": true,
+    "titleContains": "expected title text",
+    "thumbnailContains": "cdninstagram.com",
+    "maxMetadataMs": 45000,
+    "maxThumbnailMs": 20000,
+    "maxPreviewUiMs": 60000
+  },
+  {
+    "id": "private-adult-site-cookie-required",
+    "site": "adult",
+    "group": "private",
+    "url": "https://example.com/replace-with-your-private-link",
+    "requiresAuth": true,
+    "titleContains": "expected title text",
+    "thumbnailRequired": true,
+    "maxMetadataMs": 60000,
+    "maxThumbnailMs": 25000,
+    "maxPreviewUiMs": 75000
+  }
+]

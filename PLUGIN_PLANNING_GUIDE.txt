@@ -1,0 +1,674 @@
+================================================================================
+                      KARASUDA EAGLE PLUGIN PLANNING GUIDE
+                  UX, Adaptive UI, and Development Planning
+================================================================================
+
+Author: Karasuda
+Based on: Video Downloader Plugin v3.0.0
+Generated: January 2026
+
+This guide covers how to plan and think through plugin development before
+writing code. Use this as a checklist and reference for new projects.
+
+================================================================================
+                              TABLE OF CONTENTS
+================================================================================
+
+1. INITIAL PLANNING PHASE
+2. WINDOW SIZE STRATEGY
+3. ADAPTIVE UI PLANNING
+4. UX PRINCIPLES & PATTERNS
+5. USER FLOW MAPPING
+6. STATE MANAGEMENT PLANNING
+7. ERROR HANDLING STRATEGY
+8. ACCESSIBILITY CONSIDERATIONS
+9. PERFORMANCE PLANNING
+10. FEATURE PRIORITIZATION
+11. TESTING CHECKLIST
+12. LAUNCH CHECKLIST
+
+================================================================================
+                         1. INITIAL PLANNING PHASE
+================================================================================
+
+Before writing any code, answer these questions:
+
+CORE PURPOSE:
+  [ ] What is the ONE primary action users will perform?
+  [ ] What problem does this plugin solve?
+  [ ] What's the simplest version that provides value?
+
+TARGET USERS:
+  [ ] Who will use this plugin?
+  [ ] What's their technical skill level?
+  [ ] What are their expectations from similar tools?
+
+SCOPE DEFINITION:
+  [ ] List must-have features (v1.0)
+  [ ] List nice-to-have features (v2.0+)
+  [ ] List features explicitly NOT included (avoid scope creep)
+
+EAGLE INTEGRATION:
+  [ ] What Eagle APIs will you need?
+  [ ] How does the plugin interact with the library?
+  [ ] What data will be saved to Eagle vs plugin storage?
+
+DEPENDENCIES:
+  [ ] External tools required (yt-dlp, ffmpeg, etc.)?
+  [ ] How to handle missing dependencies?
+  [ ] Fallback behavior if dependencies fail?
+
+================================================================================
+                         2. WINDOW SIZE STRATEGY
+================================================================================
+
+DEFINE YOUR SIZE CONSTRAINTS:
+
+Manifest settings to consider:
+{
+  "width": 650,        // Default starting width
+  "height": 550,       // Default starting height
+  "minWidth": 200,     // Absolute minimum (plugin must work here)
+  "minHeight": 450,    // Absolute minimum height
+  "maxWidth": 700,     // Maximum (prevent over-stretching)
+  "maxHeight": 700,    // Maximum height
+  "resizable": true    // Allow user resizing?
+}
+
+SIZE CATEGORIES TO DESIGN FOR:
+
+1. COMPACT (200-350px width)
+   - Single column layout
+   - Stacked elements
+   - Icons only (no text labels)
+   - Collapsible sections
+   - Essential actions only visible
+
+2. STANDARD (350-550px width)
+   - Two column grids possible
+   - Icon + text labels
+   - Side panels can slide in
+   - Full feature visibility
+
+3. COMFORTABLE (550-700px width)
+   - Three column grids
+   - Expanded information display
+   - Inline options (no dropdowns needed)
+   - Preview panels visible
+
+PLANNING EXERCISE:
+
+Draw/sketch your UI at three sizes:
+  [ ] 250px wide (compact)
+  [ ] 450px wide (standard)
+  [ ] 650px wide (comfortable)
+
+For each size, ask:
+  - What gets hidden?
+  - What gets stacked?
+  - What changes from horizontal to vertical?
+  - What text gets truncated?
+
+================================================================================
+                         3. ADAPTIVE UI PLANNING
+================================================================================
+
+BREAKPOINT STRATEGY:
+
+Define your breakpoints based on CONTENT, not devices:
+
+  @media (max-width: 600px)  - Compact mode begins
+  @media (max-width: 400px)  - Tight mode
+  @media (max-width: 300px)  - Ultra-narrow fallback
+
+For each breakpoint, document what changes:
+
+LAYOUT CHANGES:
+  600px and below:
+    [ ] Grid columns: 3 -> 2
+    [ ] Side panels: overlay instead of push
+    [ ] Options grid: 2 columns -> 1 column
+    [ ] Padding reduced
+
+  400px and below:
+    [ ] Grid columns: 2 -> 1
+    [ ] Button groups: horizontal -> vertical
+    [ ] Font sizes reduced 1-2px
+    [ ] Labels may become icons only
+
+  300px and below:
+    [ ] Single column everything
+    [ ] Cards become horizontal (image left, text right)
+    [ ] Maximum content condensation
+
+ELEMENT-SPECIFIC ADAPTATIONS:
+
+Buttons:
+  Wide:     [Icon] Full Text Label
+  Medium:   [Icon] Short Label
+  Narrow:   [Icon] (tooltip for label)
+
+Navigation:
+  Wide:     Horizontal tabs with text
+  Medium:   Horizontal tabs, icons + short text
+  Narrow:   Hamburger menu or bottom bar
+
+Data displays (lists, grids):
+  Wide:     3-column grid with full cards
+  Medium:   2-column grid, condensed cards
+  Narrow:   1-column list, horizontal cards
+
+Forms:
+  Wide:     2-column layout, inline labels
+  Medium:   1-column, labels above inputs
+  Narrow:   Full-width inputs, compact spacing
+
+CONTENT PRIORITY MATRIX:
+
+Rank elements by importance (1 = always visible, 5 = hide first):
+
+  1. Primary action button (always visible)
+  2. Main input/content area
+  3. Status/feedback indicators
+  4. Secondary actions
+  5. Metadata/details (hide on narrow)
+
+================================================================================
+                        4. UX PRINCIPLES & PATTERNS
+================================================================================
+
+CORE UX PRINCIPLES TO FOLLOW:
+
+1. IMMEDIATE FEEDBACK
+   - Every action should have visible response
+   - Loading states for any operation > 100ms
+   - Success/error states clearly communicated
+   - Progress indicators for long operations
+
+2. PROGRESSIVE DISCLOSURE
+   - Show simple interface first
+   - Advanced options hidden but accessible
+   - Settings in dedicated panel, not cluttering main UI
+   - Tooltips for additional context
+
+3. FORGIVING INTERACTION
+   - Confirmation for destructive actions
+   - Undo when possible
+   - Clear cancel/back options
+   - Graceful error recovery
+
+4. CONSISTENCY
+   - Same action = same button style everywhere
+   - Consistent iconography
+   - Predictable element placement
+   - Uniform animation timing
+
+5. REDUCED COGNITIVE LOAD
+   - One primary action per screen/section
+   - Group related options together
+   - Use sensible defaults
+   - Remember user preferences
+
+--------------------------------------------------------------------------------
+
+INTERACTION PATTERNS:
+
+PRIMARY ACTION PATTERN:
+  - One obvious main button
+  - Visually distinct (accent color)
+  - Positioned prominently (usually right side or bottom)
+  - Always accessible (sticky if scrolling)
+
+SETTINGS PATTERN:
+  - Gear icon in title bar or corner
+  - Slide-out panel (not modal)
+  - Organized in tabs/sections
+  - Changes apply immediately (no save button needed)
+  - Or explicit save for complex settings
+
+QUEUE/LIST PATTERN:
+  - Grid layout for visual items
+  - List layout for text-heavy items
+  - Individual item actions on hover
+  - Bulk actions in header/toolbar
+  - Empty state with helpful message
+
+MODAL PATTERN:
+  - Use sparingly (interrupts flow)
+  - Clear title stating purpose
+  - Single focused action
+  - Easy dismiss (X, click outside, Escape)
+  - Never stack modals on modals
+
+LOADING PATTERN:
+  - Full-screen loader only on initial load
+  - Inline spinners for component-level loading
+  - Skeleton screens for content loading
+  - Progress bars for known-duration operations
+  - Pulsing/shimmer for unknown duration
+
+================================================================================
+                          5. USER FLOW MAPPING
+================================================================================
+
+Before building, map out every user journey:
+
+PRIMARY FLOW (Happy Path):
+  Document the ideal scenario from start to finish.
+
+  Example (Video Downloader):
+  1. User opens plugin
+  2. Pastes URL (or auto-detected from clipboard)
+  3. Sees video preview/info
+  4. Selects quality/format (or uses defaults)
+  5. Clicks download
+  6. Sees progress
+  7. Download completes -> added to Eagle
+  8. Ready for next download
+
+SECONDARY FLOWS:
+  - First-time setup (dependencies, legal acceptance)
+  - Batch operations (playlists, multiple items)
+  - Reviewing history
+  - Changing settings
+  - Error recovery
+
+ERROR FLOWS:
+  - Invalid input -> show validation message
+  - Network failure -> show retry option
+  - Missing dependency -> guide to install
+  - Permission denied -> explain what's needed
+  - Unsupported content -> suggest alternatives
+
+MAP EACH FLOW:
+
+  Flow Name: ____________________
+
+  Entry Point: How does user get here?
+
+  Steps:
+    1. _________________________ -> UI State: _____________
+    2. _________________________ -> UI State: _____________
+    3. _________________________ -> UI State: _____________
+
+  Exit Points:
+    - Success: _________________________
+    - Cancel: _________________________
+    - Error: _________________________
+
+================================================================================
+                       6. STATE MANAGEMENT PLANNING
+================================================================================
+
+Identify all states your plugin can be in:
+
+APPLICATION STATES:
+  [ ] Loading (initial)
+  [ ] Ready (idle)
+  [ ] Processing (active operation)
+  [ ] Error (global error state)
+
+UI COMPONENT STATES:
+  For each interactive component, define:
+
+  Buttons:
+    - Default
+    - Hover
+    - Active/Pressed
+    - Disabled
+    - Loading
+
+  Inputs:
+    - Empty
+    - Filled
+    - Focused
+    - Valid
+    - Invalid
+    - Disabled
+
+  Panels:
+    - Hidden
+    - Visible
+    - Animating in/out
+
+  Items in lists:
+    - Default
+    - Hover
+    - Selected
+    - Processing
+    - Complete
+    - Error
+
+DATA STATES:
+  [ ] Empty (no data yet)
+  [ ] Loading (fetching data)
+  [ ] Partial (some data loaded)
+  [ ] Complete (all data loaded)
+  [ ] Error (failed to load)
+  [ ] Stale (cached, may be outdated)
+
+PERSISTENCE PLANNING:
+  What needs to be saved?
+
+  Session only (lost on close):
+    - Current operation progress
+    - Temporary selections
+    - Scroll position
+
+  Plugin storage (persists across sessions):
+    - User settings/preferences
+    - History
+    - Queue (if should survive restart)
+    - Cached data
+
+  Eagle library (permanent):
+    - Imported files
+    - Metadata attached to items
+
+================================================================================
+                       7. ERROR HANDLING STRATEGY
+================================================================================
+
+Plan errors before they happen:
+
+ERROR CATEGORIES:
+
+1. USER ERRORS (Preventable)
+   - Invalid input
+   - Missing required fields
+   - Unsupported formats
+
+   Strategy: Validate early, show inline errors, guide correction
+
+2. SYSTEM ERRORS (Technical)
+   - Network failures
+   - Disk full
+   - Permission denied
+   - Dependency missing
+
+   Strategy: Clear message, suggest solution, offer retry
+
+3. EXTERNAL ERRORS (Third-party)
+   - API rate limits
+   - Service unavailable
+   - Content removed/private
+
+   Strategy: Explain the issue, suggest alternatives, offer retry later
+
+ERROR MESSAGE TEMPLATE:
+
+  Title: What went wrong (brief)
+  Detail: Why it happened (one sentence)
+  Action: What user can do about it
+
+  Example:
+    Title:   "Download Failed"
+    Detail:  "The video is private or has been removed."
+    Action:  [Try Different URL] [Dismiss]
+
+ERROR DISPLAY LOCATIONS:
+
+  - Inline: For field validation (next to the input)
+  - Toast: For transient issues (auto-dismiss)
+  - Banner: For persistent warnings (dismissible)
+  - Modal: For blocking issues (requires action)
+
+================================================================================
+                     8. ACCESSIBILITY CONSIDERATIONS
+================================================================================
+
+KEYBOARD NAVIGATION:
+  [ ] All interactive elements focusable
+  [ ] Logical tab order (left-right, top-bottom)
+  [ ] Visible focus indicators
+  [ ] Escape closes modals/panels
+  [ ] Enter submits forms/confirms
+
+COLOR & CONTRAST:
+  [ ] Text meets contrast ratio (4.5:1 minimum)
+  [ ] Don't rely on color alone for meaning
+  [ ] Error states have icon + color + text
+  [ ] Focus states visible against background
+
+SCREEN READER CONSIDERATIONS:
+  [ ] Meaningful button/link text (not just "Click here")
+  [ ] Form labels associated with inputs
+  [ ] Status updates announced
+  [ ] Images have alt text (or aria-hidden if decorative)
+
+MOTION & ANIMATION:
+  [ ] Animations are subtle and quick
+  [ ] No flashing content
+  [ ] Consider prefers-reduced-motion media query
+
+================================================================================
+                        9. PERFORMANCE PLANNING
+================================================================================
+
+LOADING PERFORMANCE:
+  [ ] Initial render under 100ms
+  [ ] Interactive under 500ms
+  [ ] Full load under 2 seconds
+  [ ] Show loading UI immediately
+
+IMAGE OPTIMIZATION:
+  [ ] Lazy load images not in viewport
+  [ ] Use appropriate image sizes
+  [ ] Thumbnail before full resolution
+  [ ] Placeholder while loading
+
+LIST PERFORMANCE:
+  [ ] Virtualize long lists (100+ items)
+  [ ] Paginate if needed
+  [ ] Debounce search/filter inputs
+  [ ] Cache computed values
+
+OPERATION PERFORMANCE:
+  [ ] Move heavy work to background
+  [ ] Show progress for long operations
+  [ ] Allow cancellation
+  [ ] Don't block UI during processing
+
+MEMORY MANAGEMENT:
+  [ ] Clean up event listeners
+  [ ] Clear intervals/timeouts
+  [ ] Release large objects when done
+  [ ] Limit history/cache size
+
+================================================================================
+                       10. FEATURE PRIORITIZATION
+================================================================================
+
+Use MoSCoW method for each version:
+
+MUST HAVE (v1.0):
+  Features that are essential. Plugin is broken without them.
+
+  [ ] _________________________________
+  [ ] _________________________________
+  [ ] _________________________________
+
+SHOULD HAVE (v1.0 if time):
+  Important features that add significant value.
+
+  [ ] _________________________________
+  [ ] _________________________________
+  [ ] _________________________________
+
+COULD HAVE (v1.x):
+  Nice features that enhance experience.
+
+  [ ] _________________________________
+  [ ] _________________________________
+  [ ] _________________________________
+
+WON'T HAVE (Maybe later):
+  Features explicitly out of scope for now.
+
+  [ ] _________________________________
+  [ ] _________________________________
+  [ ] _________________________________
+
+FEATURE COMPLEXITY ASSESSMENT:
+
+For each feature, estimate:
+
+  Feature: _______________________
+
+  UI Complexity:      [ ] Simple  [ ] Medium  [ ] Complex
+  Logic Complexity:   [ ] Simple  [ ] Medium  [ ] Complex
+  Testing Effort:     [ ] Low     [ ] Medium  [ ] High
+  Dependencies:       [ ] None    [ ] Some    [ ] Many
+
+  Priority: _____ (1-5)
+  Estimated effort: _____ (S/M/L/XL)
+
+================================================================================
+                          11. TESTING CHECKLIST
+================================================================================
+
+Before each release, test:
+
+FUNCTIONAL TESTING:
+  [ ] Primary flow works end-to-end
+  [ ] All buttons/actions respond
+  [ ] Form validation works
+  [ ] Settings save and load correctly
+  [ ] Data persists across restart
+
+WINDOW SIZE TESTING:
+  Test at each size:
+
+  [ ] Minimum width (200px or your min)
+  [ ] Minimum height
+  [ ] Quarter screen
+  [ ] Half screen
+  [ ] Full comfortable size
+  [ ] Maximum size
+
+  At each size verify:
+  [ ] No horizontal overflow
+  [ ] All primary actions accessible
+  [ ] Text readable (not cut off)
+  [ ] Touch targets adequate
+
+ERROR TESTING:
+  [ ] Invalid input handled
+  [ ] Network disconnect handled
+  [ ] Missing dependencies handled
+  [ ] Corrupted settings file handled
+  [ ] API failures handled
+
+EDGE CASES:
+  [ ] Empty states display correctly
+  [ ] Very long text handled (truncation)
+  [ ] Special characters in input
+  [ ] Rapid repeated actions
+  [ ] Multiple instances (if applicable)
+
+PERFORMANCE TESTING:
+  [ ] Initial load time acceptable
+  [ ] Large data sets (100+ items)
+  [ ] Memory usage stable over time
+  [ ] No UI freezing during operations
+
+================================================================================
+                          12. LAUNCH CHECKLIST
+================================================================================
+
+BEFORE RELEASE:
+
+Code Quality:
+  [ ] No console errors
+  [ ] No unused code/comments
+  [ ] Consistent code style
+  [ ] Sensitive data protected
+
+User Experience:
+  [ ] First-run experience smooth
+  [ ] All features discoverable
+  [ ] Help/documentation accessible
+  [ ] Error messages helpful
+
+Branding:
+  [ ] Karasuda branding in place
+  [ ] Consistent visual style
+  [ ] Icon/assets finalized
+  [ ] Version number updated
+
+Manifest:
+  [ ] Correct plugin ID (unique UUID)
+  [ ] Version number correct
+  [ ] Author: "Karasuda"
+  [ ] Window dimensions appropriate
+
+Files:
+  [ ] No test/debug files included
+  [ ] No personal data in configs
+  [ ] All required files present
+  [ ] File permissions correct
+
+================================================================================
+                         PLANNING TEMPLATE
+================================================================================
+
+Use this template when starting a new plugin:
+
+PLUGIN NAME: _________________________________
+
+PURPOSE (one sentence):
+________________________________________________________________
+
+PRIMARY USER ACTION:
+________________________________________________________________
+
+WINDOW SIZES:
+  Default:   _____ x _____
+  Minimum:   _____ x _____
+  Maximum:   _____ x _____
+
+BREAKPOINTS:
+  Compact mode at: _____ px
+  Tight mode at:   _____ px
+
+MAIN FEATURES (v1.0):
+  1. ________________________________
+  2. ________________________________
+  3. ________________________________
+
+DEPENDENCIES:
+  - ________________________________
+  - ________________________________
+
+DATA TO PERSIST:
+  - Settings: ________________________________
+  - User data: ________________________________
+
+EAGLE INTEGRATION:
+  - APIs used: ________________________________
+  - Data flow: ________________________________
+
+ESTIMATED COMPLEXITY: [ ] Simple  [ ] Medium  [ ] Complex
+
+================================================================================
+                          QUICK REFERENCE
+================================================================================
+
+THE 5-SECOND TEST:
+  Can a new user understand what this plugin does in 5 seconds?
+
+THE 3-CLICK RULE:
+  Can users complete the primary action in 3 clicks or less?
+
+THE RESIZE TEST:
+  Does the plugin remain usable at minimum window size?
+
+THE ERROR TEST:
+  Is every error state designed and handled?
+
+THE EMPTY TEST:
+  What does the plugin look like with no data?
+
+================================================================================
+                                   END
+================================================================================
