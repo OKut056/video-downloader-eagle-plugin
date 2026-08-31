@@ -24,6 +24,7 @@ const siteResolver = require(path.join(ROOT, 'modules', 'site-resolver'));
 const smartSort = require(path.join(ROOT, 'modules', 'smart-sort'));
 const smartSortView = require(path.join(ROOT, 'modules', 'smart-sort-view-model'));
 const state = require(path.join(ROOT, 'modules', 'state'));
+const xMediaResolver = require(path.join(ROOT, 'modules', 'x-media-resolver'));
 
 state.settings = {
   cookieMethod: 'none',
@@ -250,6 +251,106 @@ runner.test('selectBestVideoTitle prefers existing clean title over generic raw 
   equal(
     engine.selectBestVideoTitle({ title: 'Video by instagram', cleanTitle: 'Gingerton' }, 'Video by instagram'),
     'Gingerton'
+  );
+});
+
+runner.test('direct image detection supports X CDN format query URLs', () => {
+  equal(engine.isDirectImageUrl('https://pbs.twimg.com/media/HPXqtF3akAAwBgZ?format=jpg&name=large'), true);
+  equal(engine.isDirectImageUrl('https://cdn.example.test/images/photo.webp'), true);
+  equal(engine.isDirectImageUrl('https://x.com/waiduidui/status/2086832072212279682?s=20'), false);
+});
+
+runner.test('X post syndication URL preserves full tweet IDs and includes a token', () => {
+  const url = engine.getXPostSyndicationUrl('https://x.com/waiduidui/status/2086832072212279682?s=20');
+  includes(url, 'id=2086832072212279682');
+  includes(url, 'lang=en');
+  includes(url, 'token=');
+});
+
+runner.test('X fallback API URLs share only the public post ID', () => {
+  const urls = xMediaResolver.getXFallbackApiUrls('https://x.com/private_handle/status/2086832072212279682?s=20');
+  equal(urls.length, 2);
+  equal(urls.every(url => url.includes('/i/status/2086832072212279682')), true);
+  equal(urls.every(url => !url.includes('private_handle')), true);
+});
+
+runner.test('X fallback metadata accepts only official X media CDNs', () => {
+  const post = xMediaResolver.normalizeFallbackApiResponse({
+    code: 200,
+    tweet: {
+      text: 'Test post',
+      created_at: '2026-08-31T10:00:00Z',
+      author: { name: 'Tester', screen_name: 'tester' },
+      media: {
+        all: [
+          { type: 'video', url: 'https://video.twimg.com/ext_tw_video/123/pu/vid/720x720/test.mp4', thumbnail_url: 'https://pbs.twimg.com/ext_tw_video_thumb/123/test.jpg' },
+          { type: 'photo', url: 'https://pbs.twimg.com/media/test.jpg' },
+          { type: 'video', url: 'https://attacker.example/video.mp4' }
+        ]
+      }
+    }
+  }, 'api.fxtwitter.com');
+  equal(post.videos.length, 1);
+  equal(post.images.length, 1);
+  equal(new URL(post.videos[0].url).hostname, 'video.twimg.com');
+  equal(new URL(post.images[0].url).hostname, 'pbs.twimg.com');
+  equal(new URL(post.images[0].url).searchParams.get('name'), 'orig');
+});
+
+runner.test('X fallback metadata supports vxTwitter response fields', () => {
+  const post = xMediaResolver.normalizeFallbackApiResponse({
+    text: 'Test vx post',
+    date: 'Sun Aug 31 10:00:00 +0000 2026',
+    user_name: 'Tester',
+    user_screen_name: 'tester',
+    media_extended: [{
+      type: 'video',
+      url: 'https://video.twimg.com/amplify_video/123/vid/avc1/720x720/test.mp4',
+      thumbnail_url: 'https://pbs.twimg.com/amplify_video_thumb/123/img/test.jpg',
+      duration_millis: 5000,
+      size: { width: 720, height: 720 }
+    }]
+  }, 'api.vxtwitter.com');
+  equal(post.videos.length, 1);
+  equal(post.videos[0].duration, 5000);
+  equal(post.videos[0].width, 720);
+  equal(post.account, 'tester');
+});
+
+runner.test('X media trust checks reject lookalike and non-HTTPS hosts', () => {
+  equal(xMediaResolver.isTrustedXVideoUrl('https://video.twimg.com/ext_tw_video/1/test.mp4'), true);
+  equal(xMediaResolver.isTrustedXVideoUrl('https://video.twimg.com.attacker.example/test.mp4'), false);
+  equal(xMediaResolver.isTrustedXVideoUrl('http://video.twimg.com/ext_tw_video/1/test.mp4'), false);
+  equal(xMediaResolver.isTrustedXImageUrl('https://pbs.twimg.com/media/test?format=jpg&name=large'), true);
+  equal(xMediaResolver.isTrustedXImageUrl('https://pbs.twimg.com.attacker.example/media/test.jpg'), false);
+});
+
+runner.test('formatXImageName uses author, account, post content, and local post time', () => {
+  const timestamp = new Date(2026, 7, 9, 11, 5).toISOString();
+  equal(
+    engine.formatXImageName({
+      displayName: '歪', account: 'waiduidui', content: '咦 https://t.co/DucxrA1KWg', createdAt: timestamp
+    }),
+    'x_歪_(@waiduidui)_咦_202608091105'
+  );
+});
+
+runner.test('X post image URLs request the original image size', () => {
+  equal(
+    engine.getOriginalXImageUrl('https://pbs.twimg.com/media/HPXqtF3akAAwBgZ.jpg'),
+    'https://pbs.twimg.com/media/HPXqtF3akAAwBgZ.jpg?name=orig&format=jpg'
+  );
+});
+
+runner.test('formatAutoVideoName includes X display name and handle', () => {
+  equal(
+    engine.formatAutoVideoName({
+      title: 'Another Howl in real life 🐺 #ZenlessZoneZero',
+      uploader: 'ZenlessWorld',
+      uploader_id: 'ZenlessWorld',
+      extractor_key: 'Twitter'
+    }),
+    'x_ZenlessWorld_(@ZenlessWorld) - Another Howl in real life #ZenlessZoneZero'
   );
 });
 
@@ -1346,6 +1447,9 @@ runner.test('site resolver keeps known native hosts on yt-dlp first', async () =
   const result = await siteResolver.resolveSite('https://xhamster.com/videos/example-xh123', { ignoreKnownProfile: true });
   equal(result.route, 'ytdlp');
   equal(result.type, 'known-ytdlp-host');
+  const xResult = await siteResolver.resolveSite('https://x.com/example/status/2086832072212279682', { ignoreKnownProfile: true });
+  equal(xResult.route, 'ytdlp');
+  equal(xResult.type, 'known-ytdlp-host');
 });
 
 runner.test('site resolver keeps faperoni on yt-dlp impersonation before browser fallback', async () => {

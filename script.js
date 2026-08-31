@@ -719,7 +719,7 @@ let settings = {
   tutorialShown: false
 };
 
-const PLUGIN_VERSION = 'v3.1.0';
+const PLUGIN_VERSION = 'v3.1.1';
 
 const SETTINGS_SCHEMA_VERSION = 2;
 const HISTORY_SCHEMA_VERSION = 4;
@@ -8103,6 +8103,7 @@ async function handleSubmit(e) {
 
   const videoUrl = document.getElementById('videoUrl').value.trim();
   let videoName = document.getElementById('videoName').value.trim();
+  const hasCustomVideoName = !!videoName;
   const tagsInput = document.getElementById('tags').value.trim();
   const annotation = '';
   const thumbnailUrl = '';
@@ -8198,7 +8199,7 @@ async function handleSubmit(e) {
     }
   }
 
-  addToQueue(videoUrl, videoName, folderIds, tags, annotation, thumbnailUrl, thumbnailPreview);
+  addToQueue(videoUrl, videoName, folderIds, tags, annotation, thumbnailUrl, thumbnailPreview, undefined, hasCustomVideoName);
 
   // Clear form and preview
   clearFormAfterSubmit();
@@ -8223,7 +8224,7 @@ function clearFormAfterSubmit() {
   validateUrl('');
 }
 
-function addToQueue(videoUrl, videoName, folderIds, tags, annotation, thumbnailUrl, thumbnailPreview, source) {
+function addToQueue(videoUrl, videoName, folderIds, tags, annotation, thumbnailUrl, thumbnailPreview, source, hasCustomName) {
   const maxQueue = source === 'bot-sync' ? 200 : 20;
   const pending = state.downloadQueue.filter(i => i.status === 'pending' || i.status === 'downloading').length;
 
@@ -8244,6 +8245,9 @@ function addToQueue(videoUrl, videoName, folderIds, tags, annotation, thumbnailU
     url: videoUrl,
     name: initialName,
     displayName: initialName,
+    // A preview title is provisional metadata, not a user override. Let the
+    // download metadata pass enrich it with the X account name and handle.
+    autoName: typeof hasCustomName === 'boolean' ? !hasCustomName : !videoName,
     quality: selectedQuality,
     format: selectedFormat,
     folderIds,
@@ -8323,7 +8327,14 @@ async function fetchQueueItemThumbnail(item, skipCookies = false) {
         resolve({
           thumbUrl: String(json.thumbnail || thumbnails[thumbnails.length - 1] || '').trim(),
           title: engine.selectBestVideoTitle(json),
-          rawTitle: String(json.title || json.fulltitle || '').trim()
+          rawTitle: String(json.title || json.fulltitle || '').trim(),
+          uploader: String(json.uploader || '').trim(),
+          uploaderId: String(json.uploader_id || '').trim(),
+          channel: String(json.channel || '').trim(),
+          channelId: String(json.channel_id || '').trim(),
+          extractorKey: String(json.extractor_key || json.extractor || '').trim(),
+          webpageUrl: String(json.webpage_url || json.original_url || item.url || '').trim(),
+          mediaExtension: String(json.ext || '').trim().toLowerCase()
         });
       });
       proc.on('error', err => { clearTimeout(timeout); processRegistry.unregisterQueueProcess(item, procKey); reject(err); });
@@ -8334,8 +8345,17 @@ async function fetchQueueItemThumbnail(item, skipCookies = false) {
 
     // Set title if still placeholder
     if (result.title && result.title !== 'NA' && !engine.isGenericVideoTitle(result.title) && (item.displayName === 'Fetching...' || item.autoName)) {
-      item.displayName = result.title;
-      item.name = result.title;
+      const filename = engine.formatAutoVideoName(result, item.url) || result.title;
+      item.displayName = filename;
+      item.name = filename;
+      updated = true;
+    }
+
+    // Keep the original image URL for X photo posts. The local preview cache
+    // alone cannot tell the download engine whether it is a photo or a video
+    // poster, so only record it when yt-dlp explicitly reported an image type.
+    if (/^(?:jpe?g|png|webp|gif|avif|bmp)$/.test(result.mediaExtension) && result.thumbUrl && engine.isDirectImageUrl(result.thumbUrl)) {
+      item.imageUrl = result.thumbUrl;
       updated = true;
     }
 

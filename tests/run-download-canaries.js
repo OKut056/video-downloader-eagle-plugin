@@ -12,6 +12,7 @@ global.eagle = global.eagle || { log: { info() {}, warn() {}, error() {} } };
 const engine = require(path.join(ROOT, 'modules', 'download-engine'));
 const headless = require(path.join(ROOT, 'modules', 'headless-extractor'));
 const state = require(path.join(ROOT, 'modules', 'state'));
+const xMediaResolver = require(path.join(ROOT, 'modules', 'x-media-resolver'));
 
 const MEDIA_EXTS = new Set(['.mp4', '.webm', '.mkv', '.mov', '.avi', '.flv', '.mp3', '.m4a', '.wav', '.ogg', '.aac']);
 
@@ -252,6 +253,7 @@ async function runExtractedFallbackDownload(ytdlp, denoPath, hasDeno, fixture, c
     referer: extracted.referer || fixture.url,
     headlessFallback: false,
     pageScrapeFallback: false,
+    xMediaFallback: false,
     extraArgs,
     titleRequired: false,
     thumbnailRequired: false
@@ -334,6 +336,47 @@ async function runHeadlessFallbackDownload(ytdlp, denoPath, hasDeno, fixture, co
     reason: previousReason ? previousReason + '; no media URL found' : 'no media URL found'
   };
   return originalResult;
+}
+
+async function runXMediaFallbackDownload(ytdlp, denoPath, hasDeno, fixture, cookieConfig, options, originalResult) {
+  const startedAt = Date.now();
+  const post = await xMediaResolver.resolveXPost(fixture.url, {
+    includeThirdParty: true,
+    timeoutMs: Number(fixture.xMediaFallbackTimeoutMs || 20000),
+    userAgent: state.USER_AGENT
+  });
+  const video = post && post.videos && post.videos[0];
+  if (!video) {
+    originalResult.fallback = {
+      method: 'x-media-fallback',
+      ok: false,
+      ms: Date.now() - startedAt,
+      reason: post && post.errors && post.errors.length ? post.errors.join('; ') : 'no trusted X video URL found'
+    };
+    return originalResult;
+  }
+  return runExtractedFallbackDownload(
+    ytdlp,
+    denoPath,
+    hasDeno,
+    fixture,
+    cookieConfig,
+    options,
+    originalResult,
+    'x-media-fallback',
+    {
+      videoUrl: video.url,
+      isHls: /\.m3u8(?:$|[?#])/i.test(video.url),
+      title: post.content || '',
+      thumbnail: video.thumbnailUrl || post.thumbnail || '',
+      uploader: post.displayName || '',
+      uploaderId: post.account || '',
+      extractorKey: 'Twitter',
+      webpageUrl: fixture.url,
+      referer: fixture.url
+    },
+    startedAt
+  );
 }
 
 async function runDownload(ytdlp, denoPath, hasDeno, fixture, cookieConfig, options) {
@@ -427,6 +470,9 @@ async function runDownload(ytdlp, denoPath, hasDeno, fixture, cookieConfig, opti
     }
     if (fixture.headlessFallback && (fallbackResult.code !== 0 || !fallbackResult.validation.valid)) {
       return runHeadlessFallbackDownload(ytdlp, denoPath, hasDeno, fixture, cookieConfig, options, fallbackResult);
+    }
+    if (fixture.xMediaFallback && (fallbackResult.code !== 0 || !fallbackResult.validation.valid)) {
+      return runXMediaFallbackDownload(ytdlp, denoPath, hasDeno, fixture, cookieConfig, options, fallbackResult);
     }
     return fallbackResult;
   } finally {

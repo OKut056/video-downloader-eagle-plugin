@@ -35,6 +35,8 @@ const YTDLP_FIRST_HOSTS = [
   'youtube.com',
   'youtu.be',
   'music.youtube.com',
+  'x.com',
+  'twitter.com',
   'katestube.com',
   'pornhub.com',
   'pinterest.com',

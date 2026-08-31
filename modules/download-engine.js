@@ -14,6 +14,7 @@ const siteResolver = require('./site-resolver');
 const cookieSourceResolver = require('./cookie-source-resolver');
 const commandUtils = require('./command-utils');
 const processRegistry = require('./process-registry');
+const xMediaResolver = require('./x-media-resolver');
 
 let callbacks = {};
 
@@ -880,6 +881,27 @@ function selectBestVideoTitle(meta, fallback) {
   return primary || stableId || '';
 }
 
+// X posts are much easier to find later when their author information is part
+// of the Eagle item name. Keep this deliberately scoped to X/Twitter: other
+// sites retain their existing title-only naming convention.
+function formatAutoVideoName(meta, sourceUrl) {
+  const data = meta || {};
+  const title = selectBestVideoTitle(data);
+  if (!title) return '';
+
+  const extractor = String(data.extractorKey || data.extractor_key || data.extractor || '').toLowerCase();
+  const webpageUrl = String(data.webpageUrl || data.webpage_url || data.originalUrl || data.original_url || sourceUrl || '');
+  const isXPost = /(^|[^a-z])(twitter|x)([^a-z]|$)/.test(extractor) || /https?:\/\/(?:www\.)?(?:x|twitter)\.com\//i.test(webpageUrl);
+  if (!isXPost) return title;
+
+  const displayName = String(data.uploader || data.channel || data.creator || '').trim();
+  const rawHandle = String(data.uploaderId || data.uploader_id || data.channelId || data.channel_id || '').trim();
+  const handle = rawHandle.replace(/^@+/, '');
+  if (!displayName || !handle) return title;
+
+  return 'x_' + displayName + '_(@' + handle + ') - ' + title;
+}
+
 // ============================================================================
 // UNIFIED ERROR ANALYSIS
 // Returns both user-friendly message and fix suggestion for any error
@@ -1101,6 +1123,39 @@ function getErrorCookieDomain(errorMessage, url) {
 
 async function downloadVideo(queueItem) {
   throwIfCancelled(queueItem);
+  if (isDirectImageUrl(queueItem.url)) {
+    await downloadDirectImage(queueItem);
+    return;
+  }
+  if (isXPostUrl(queueItem.url)) {
+    try {
+      const xPost = await xMediaResolver.resolveXPost(queueItem.url, {
+        includeThirdParty: false,
+        timeoutMs: 15000,
+        userAgent: state.USER_AGENT
+      });
+      queueItem._xPostMedia = xPost;
+      if (xPost.images.length && !xPost.videos.length) {
+        // X photos have no yt-dlp video title. Apply the image-only naming
+        // rule, but never overwrite a name explicitly entered by the user.
+        if (!queueItem.name || queueItem.name === 'Fetching...' || queueItem.name === 'NA' || queueItem.autoName) {
+          const filename = formatXImageName(xPost);
+          if (filename) {
+            queueItem.name = filename;
+            queueItem.displayName = filename;
+            queueItem.autoName = false;
+          }
+        }
+        queueItem.imageUrl = xPost.images[0].url;
+        await downloadDirectImage(queueItem, queueItem.imageUrl, queueItem.url);
+        return;
+      }
+    } catch (err) {
+      // The public embed endpoint is an optional image-only fast path. Keep
+      // the normal yt-dlp chain for unavailable/private posts and videos.
+      eagle.log.info('X photo metadata lookup unavailable: ' + err.message);
+    }
+  }
   if (isDirectVideoUrl(queueItem.url)) {
     await downloadDirectVideo(queueItem);
     return;
@@ -1165,6 +1220,67 @@ async function downloadVideo(queueItem) {
   try {
     await downloadWithYtDlp(queueItem);
   } catch (err) {
+    if (isXPostUrl(queueItem.url)) {
+      let xPost = queueItem._xPostMedia;
+      if (!xPost || (!xPost.videos.length && !xPost.images.length)) {
+        if (callbacks.updateDownloadStatus) callbacks.updateDownloadStatus(queueItem.id, 'Trying X media fallback...');
+        xPost = await xMediaResolver.resolveXPost(queueItem.url, {
+          includeThirdParty: true,
+          timeoutMs: 20000,
+          userAgent: state.USER_AGENT
+        });
+        queueItem._xPostMedia = xPost;
+      }
+
+      if (xPost && xPost.videos && xPost.videos.length) {
+        const video = xPost.videos[0];
+        eagle.log.info('X media fallback resolved video through ' + (xPost.source || 'alternate metadata'));
+        const fallbackResult = await tryFallbackDownload(queueItem, {
+          videoUrl: video.url,
+          isHls: /\.m3u8(?:$|[?#])/i.test(video.url),
+          title: xPost.content || queueItem.name || '',
+          uploader: xPost.displayName || '',
+          uploaderId: xPost.account || '',
+          extractorKey: 'Twitter',
+          webpageUrl: queueItem.url,
+          thumbnail: video.thumbnailUrl || xPost.thumbnail || '',
+          referer: queueItem.url,
+          _fromXFallback: true
+        }, 'x.com');
+        if (fallbackResult === 'done') {
+          siteProfiles.recordOutcome(queueItem.url, 'x-media-fallback', true);
+          return;
+        }
+        eagle.log.warn('X media fallback video download returned: ' + fallbackResult);
+      }
+
+      if (xPost && xPost.images && xPost.images.length) {
+        const imageUrl = xPost.images[0].url;
+        if (!queueItem.name || queueItem.name === 'Fetching...' || queueItem.name === 'NA' || queueItem.autoName) {
+          const filename = formatXImageName(xPost);
+          if (filename) {
+            queueItem.name = filename;
+            queueItem.displayName = filename;
+            queueItem.autoName = false;
+          }
+        }
+        queueItem.imageUrl = imageUrl;
+        eagle.log.info('X media fallback resolved image through ' + (xPost.source || 'alternate metadata'));
+        await downloadDirectImage(queueItem, imageUrl, queueItem.url);
+        siteProfiles.recordOutcome(queueItem.url, 'x-media-fallback', true);
+        return;
+      }
+    }
+
+    // X photo posts expose their original pbs.twimg.com image in metadata but
+    // do not have a video format for yt-dlp to download. Only take this route
+    // when that metadata explicitly identified image media: a generic post
+    // thumbnail could otherwise be a video poster.
+    if (isXPostUrl(queueItem.url) && isDirectImageUrl(queueItem.imageUrl)) {
+      eagle.log.info('Downloading image media from X post directly');
+      await downloadDirectImage(queueItem, queueItem.imageUrl, queueItem.url);
+      return;
+    }
     // Try page-scrape/headless fallback for any yt-dlp failure that isn't permanent or a rate-limit.
     // Blacklist approach: permanent failures (DRM, removed, geo) and rate-limits can't be fixed by
     // trying a different extraction method. Everything else — unsupported sites, 403s, piracy blocks,
@@ -1463,15 +1579,124 @@ async function validateDownloadedVideoFile(filePath, ffmpegPath, options = {}) {
     return basic;
   }
 
-  let size = 0;
-  try { size = fs.statSync(filePath).size; } catch {}
-  if (info.duration > 0 && info.duration < 6 && size < 1024 * 1024) {
-    return { valid: false, reason: 'Video is a tiny short clip, likely an ad/preview false positive' };
-  }
-  if (info.width > 0 && info.height > 0 && info.width <= 320 && info.height <= 300 && size < 2 * 1024 * 1024) {
-    return { valid: false, reason: 'Video dimensions match a small ad slot, not the requested video' };
-  }
+  // Do not reject a playable file solely because it is short, small, or low
+  // resolution. Legitimate X/Twitter clips commonly fit all of those
+  // heuristics (for example, a 5-second 240p post). Preview/ad filtering must
+  // happen while selecting media URLs, where the URL and page context are
+  // available; doing it here turns valid downloads into false failures and
+  // misleading cookie hints.
   return basic;
+}
+
+function isDirectImageUrl(url) {
+  try {
+    const parsed = new URL(url);
+    const pathname = parsed.pathname.toLowerCase();
+    if (/\.(?:jpe?g|png|webp|gif|avif|bmp)$/i.test(pathname)) return true;
+
+    // X image CDN URLs intentionally omit the extension and use `format`.
+    const host = parsed.hostname.toLowerCase();
+    const format = String(parsed.searchParams.get('format') || '').toLowerCase();
+    return (host === 'pbs.twimg.com' || host.endsWith('.twimg.com'))
+      && /\/media\//i.test(pathname)
+      && /^(?:jpe?g|png|webp|gif|avif)$/.test(format);
+  } catch {
+    return false;
+  }
+}
+
+function isXPostUrl(url) {
+  return xMediaResolver.isXPostUrl(url);
+}
+
+function getXPostSyndicationUrl(url) {
+  return xMediaResolver.getXPostSyndicationUrl(url);
+}
+
+function formatXImageTime(value) {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return String(date.getFullYear()) + pad(date.getMonth() + 1) + pad(date.getDate()) + pad(date.getHours()) + pad(date.getMinutes());
+}
+
+function formatXImageName(post) {
+  const data = post || {};
+  const name = String(data.displayName || data.author || '').trim();
+  const account = String(data.account || '').replace(/^@+/, '').trim();
+  const content = String(data.content || '').replace(/https:\/\/t\.co\/\S+/g, '').replace(/\s+/g, ' ').trim();
+  const time = formatXImageTime(data.createdAt);
+  if (!name || !account || !content || !time) return '';
+  return 'x_' + name + '_(@' + account + ')_' + content + '_' + time;
+}
+
+function getOriginalXImageUrl(value) {
+  return xMediaResolver.getOriginalXImageUrl(value);
+}
+
+function getDirectImageExtension(url) {
+  try {
+    const parsed = new URL(url);
+    const fromPath = path.extname(parsed.pathname).toLowerCase();
+    if (/^\.(?:jpe?g|png|webp|gif|avif|bmp)$/.test(fromPath)) return fromPath === '.jpeg' ? '.jpg' : fromPath;
+    const format = String(parsed.searchParams.get('format') || '').toLowerCase();
+    if (/^(?:jpe?g|png|webp|gif|avif|bmp)$/.test(format)) return format === 'jpeg' ? '.jpg' : '.' + format;
+  } catch {}
+  return '.jpg';
+}
+
+function validateDownloadedImageFile(filePath) {
+  try {
+    const stat = fs.statSync(filePath);
+    if (stat.size < 128) return { valid: false, reason: 'Image file is too small (' + stat.size + ' bytes)' };
+    const fd = fs.openSync(filePath, 'r');
+    const buf = Buffer.alloc(16);
+    fs.readSync(fd, buf, 0, 16, 0);
+    fs.closeSync(fd);
+    const isJpeg = buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF;
+    const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47;
+    const isGif = buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46;
+    const isWebp = buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50;
+    if (isJpeg || isPng || isGif || isWebp) return { valid: true };
+    if (buf[0] === 0x3C || buf[0] === 0x7B) return { valid: false, reason: 'Image URL returned an error page, not an image' };
+    return { valid: true };
+  } catch (err) {
+    return { valid: false, reason: 'Image validation error: ' + err.message };
+  }
+}
+
+async function downloadDirectImage(queueItem, imageUrl, sourceUrl) {
+  throwIfCancelled(queueItem);
+  const downloadUrl = imageUrl || queueItem.url;
+  const tempDir = await eagle.app.getPath('temp');
+  const fileHash = urlHash(downloadUrl);
+
+  let filename = queueItem.name;
+  if (!filename || filename === 'Fetching...' || filename === 'NA') {
+    try { filename = decodeURIComponent(path.basename(new URL(downloadUrl).pathname)); } catch {}
+  }
+  filename = String(filename || ('image_' + fileHash)).replace(/\.[^/.]+$/, '').replace(/[<>:"/\\|?*]/g, '').trim() || ('image_' + fileHash);
+  queueItem.displayName = filename;
+  callbacks.updateQueueUI();
+
+  const imageFilePath = path.join(tempDir, `eagle_image_${fileHash}${getDirectImageExtension(downloadUrl)}`);
+  queueItem.tempFiles.push(imageFilePath);
+  await downloadFile(downloadUrl, imageFilePath, (progress, speed) => {
+    if (isQueueItemCancelled(queueItem)) return;
+    queueItem.progress = Math.round(progress * 95);
+    if (speed) queueItem.downloadSpeed = speed;
+    callbacks.updateProgressOnly(queueItem.id, queueItem.progress);
+  }, { queueItem });
+
+  throwIfCancelled(queueItem);
+  const validation = validateDownloadedImageFile(imageFilePath);
+  if (!validation.valid) throw new Error(validation.reason);
+  try { queueItem.fileSize = fs.statSync(imageFilePath).size; } catch {}
+  queueItem.progress = 97;
+  callbacks.updateProgressOnly(queueItem.id, 97);
+  const itemId = await addQueueItemToEagle(queueItem, imageFilePath, filename, sourceUrl || queueItem.url, queueItem.annotation, null, false);
+  queueItem.eagleItemId = itemId;
+  siteProfiles.recordOutcome(queueItem.url, 'direct-image', true);
 }
 
 async function downloadWithYtDlp(queueItem) {
@@ -1663,7 +1888,13 @@ async function downloadWithYtDlp(queueItem) {
                   // Extract metadata for Eagle tags
                   const meta = { title };
                   if (json?.uploader) meta.uploader = json.uploader.toString().trim();
+                  if (json?.uploader_id) meta.uploaderId = json.uploader_id.toString().trim();
                   if (json?.channel) meta.channel = json.channel.toString().trim();
+                  if (json?.channel_id) meta.channelId = json.channel_id.toString().trim();
+                  if (json?.extractor_key) meta.extractorKey = json.extractor_key.toString().trim();
+                  else if (json?.extractor) meta.extractor = json.extractor.toString().trim();
+                  if (json?.webpage_url) meta.webpageUrl = json.webpage_url.toString().trim();
+                  else if (json?.original_url) meta.originalUrl = json.original_url.toString().trim();
                   if (json?.tags && Array.isArray(json.tags)) {
                     meta.tags = json.tags.filter(t => typeof t === 'string' && t.length > 0 && t.length < 60).slice(0, 30);
                   }
@@ -1719,9 +1950,9 @@ async function downloadWithYtDlp(queueItem) {
           // Success — title is now a metadata object { title, uploader, tags, categories, ... }
           const meta = title;
           if (item.status === 'cancelled') return;
-          const cleaned = selectBestVideoTitle(meta) || cleanVideoTitle(meta.title) || meta.title;
-          item.displayName = cleaned;
-          item.name = cleaned;
+          const filename = formatAutoVideoName(meta, url) || selectBestVideoTitle(meta) || cleanVideoTitle(meta.title) || meta.title;
+          item.displayName = filename;
+          item.name = filename;
           item.autoName = false;
           if (meta.uploader) item.metaUploader = meta.uploader;
           if (meta.channel) item.metaChannel = meta.channel;
@@ -1767,7 +1998,9 @@ async function downloadWithYtDlp(queueItem) {
       item.name = fallbackName;
       item.autoName = true;
       callbacks.updateQueueUI();
-      notifyTitleFallback();
+      // X has a dedicated media fallback that can still recover the real
+      // title after yt-dlp metadata fails. Avoid a premature warning.
+      if (!isXPostUrl(url)) notifyTitleFallback();
 
       // Title will be replaced by page-scrape fallback if available
     }
@@ -2823,8 +3056,9 @@ async function tryFallbackDownload(queueItem, found, domain) {
   if (found.title && isAutoName) {
     let cleanTitle = selectBestVideoTitle(found, found.title);
     if (cleanTitle) {
-      queueItem.name = cleanTitle;
-      queueItem.displayName = cleanTitle;
+      const filename = formatAutoVideoName(found, queueItem.url) || cleanTitle;
+      queueItem.name = filename;
+      queueItem.displayName = filename;
       queueItem.autoName = false;
     }
   }
@@ -3480,6 +3714,7 @@ module.exports = {
   isGenericVideoTitle,
   titleFromDescription,
   selectBestVideoTitle,
+  formatAutoVideoName,
   shouldPreferNoCookiesFirst,
   shouldSkipFallbackAfterYtDlpError,
   shouldUseImpersonateFirst,
@@ -3489,6 +3724,10 @@ module.exports = {
   findDownloadedFiles,
   prepareImportableVideoPath,
   isDirectVideoUrl,
+  isDirectImageUrl,
+  getXPostSyndicationUrl,
+  formatXImageName,
+  getOriginalXImageUrl,
   reencodeVideo,
   ensureCookieCopy,
   probeDuration,
