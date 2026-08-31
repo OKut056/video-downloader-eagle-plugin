@@ -1,4 +1,4 @@
-# Runtime user data
+# Local user data
 settings.json
 secrets.local.json
 history.json
@@ -8,14 +8,14 @@ library-analysis.json
 site-profiles.json
 smart-sort.json
 
-# Runtime caches and sessions
+# Cache and sessions
 cache/
 sessions/
 *.log
 *.tmp
 nul
 
-# Managed binaries downloaded at first run
+# Dependencies downloaded by the plugin
 yt-dlp.exe
 yt-dlp
 yt-dlp_macos
@@ -26,13 +26,10 @@ Bin/
 vendor/*
 !vendor/.gitkeep
 
-# Local agent/editor state
-.claude/
-.claude/settings.local.json
-.playwright-mcp/
+# Operating-system files
+.DS_Store
+Thumbs.db
+
+# Local development artifacts (not published)
 .test-output/
-.test-tools/
-tests/.tmp/
-tests/.downloads/
-tests/fixtures/*.local.json
-tests/fixtures/*.private.json
+tests/
