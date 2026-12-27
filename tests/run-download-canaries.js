@@ -463,6 +463,40 @@ async function runDownload(ytdlp, denoPath, hasDeno, fixture, cookieConfig, opti
       validation,
       stderrTail: result.stderr.trim().split(/\r?\n/).slice(-8).join('\n')
     };
+    if (fixture.xPhotoFallback && code !== 0 && /no video could be found/i.test(result.stderr)) {
+      const cookieArgs = [];
+      if (!fixture.skipCookies) addCookieArgs(cookieArgs, fixture, cookieConfig);
+      const post = await xMediaResolver.resolveAuthenticatedXPhotos(fixture.url, {
+        ytDlpPath: ytdlp,
+        cookieArgs,
+        userAgent: state.USER_AGENT,
+        proxyUrl: fixture.proxy || process.env.YTDLP_PROXY
+      });
+      const image = post.images[0];
+      if (image) {
+        const imagePath = path.join(tmpDir, 'x-photo' + engine.getDirectImageExtension(image.url));
+        const imageUrl = await engine.downloadImageFile(image.url, imagePath);
+        const bytes = fs.statSync(imagePath).size;
+        const ms = Date.now() - startedAt;
+        const title = engine.formatXImageName(post) || path.parse(new URL(imageUrl).pathname).name;
+        return {
+          ...resultObject,
+          code: 0,
+          ms,
+          bytes,
+          bytesPerSecond: Math.round(bytes * 1000 / ms),
+          fileName: path.basename(imagePath),
+          filePath: imagePath,
+          title,
+          cleanTitle: title,
+          mediaUrl: imageUrl,
+          mediaHost: getUrlHost(imageUrl),
+          thumbnail: imageUrl,
+          validation: { valid: true },
+          fallback: { method: 'x-photo-fallback', ok: true }
+        };
+      }
+    }
     let fallbackResult = resultObject;
     if (fixture.pageScrapeFallback && (fallbackResult.code !== 0 || !fallbackResult.validation.valid)) {
       fallbackResult = await runPageScrapeFallbackDownload(ytdlp, denoPath, hasDeno, fixture, cookieConfig, options, fallbackResult);

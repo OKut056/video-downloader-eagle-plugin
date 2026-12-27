@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 const fs = require('fs');
+const https = require('https');
 const os = require('os');
 const path = require('path');
+const { EventEmitter } = require('events');
+const { Readable } = require('stream');
 
 const { assert, equal, includes, ensureDir, createRunner } = require('./helpers/test-runner');
 
@@ -325,6 +328,24 @@ runner.test('X media trust checks reject lookalike and non-HTTPS hosts', () => {
   equal(xMediaResolver.isTrustedXImageUrl('https://pbs.twimg.com.attacker.example/media/test.jpg'), false);
 });
 
+runner.test('X authenticated photo lookup only accepts photos attached to the requested post', () => {
+  const url = 'https://x.com/account/status/123';
+  const image = 'https://pbs.twimg.com/media/example.jpg';
+  const response = (id, type) => Buffer.from(JSON.stringify({
+    data: { tweetResult: { result: { tweet: {
+      rest_id: id,
+      legacy: { extended_entities: { media: [{ type, media_url_https: image }] } }
+    } } } }
+  })).toString('base64');
+  equal(xMediaResolver.parseXPhotoResponse(response('123', 'photo'), url).images[0].url, image + '?name=orig&format=jpg');
+  equal(xMediaResolver.parseXPhotoResponse(response('456', 'photo'), url).images.length, 0);
+  equal(xMediaResolver.parseXPhotoResponse(response('123', 'video'), url).images.length, 0);
+  const error = engine.analyzeError(new Error('Twitter: no video found in this tweet (may be age-restricted — enable cookies)'), url);
+  equal(error.message, 'No video found in post');
+  equal(error.cookieDomain, undefined);
+  equal(engine.analyzeError(new Error('You are not authorized to view this protected tweet'), url).message, 'Authentication required');
+});
+
 runner.test('formatXImageName uses author, account, post content, and local post time', () => {
   const timestamp = new Date(2026, 7, 9, 11, 5).toISOString();
   equal(
@@ -340,6 +361,36 @@ runner.test('X post image URLs request the original image size', () => {
     engine.getOriginalXImageUrl('https://pbs.twimg.com/media/HPXqtF3akAAwBgZ.jpg'),
     'https://pbs.twimg.com/media/HPXqtF3akAAwBgZ.jpg?name=orig&format=jpg'
   );
+});
+
+runner.test('X photo download tries the same image at large size after both original URLs return 500', async () => {
+  const originalGet = https.get;
+  const requests = [];
+  const base = 'https://pbs.twimg.com/media/example';
+  const downloadUrl = base + '.jpg?name=orig&format=jpg';
+  const largeUrl = base + '?format=jpg&name=large';
+  const filePath = path.join(tmpRoot, 'x-photo-retry.jpg');
+  const image = Buffer.alloc(256);
+  image.set([0xFF, 0xD8, 0xFF]);
+
+  https.get = (options, callback) => {
+    const url = 'https://' + options.hostname + options.path;
+    requests.push(url);
+    const response = Readable.from(url === largeUrl ? [image] : []);
+    response.statusCode = url === largeUrl ? 200 : 500;
+    response.headers = {};
+    process.nextTick(() => callback(response));
+    return new EventEmitter();
+  };
+
+  try {
+    equal(await engine.downloadImageFile(downloadUrl, filePath), largeUrl);
+    equal(requests.join('\n'), [downloadUrl, base + '?format=jpg&name=orig', largeUrl].join('\n'));
+    assert(fs.readFileSync(filePath).equals(image), 'expected the downloaded image bytes');
+  } finally {
+    https.get = originalGet;
+    fs.rmSync(filePath, { force: true });
+  }
 });
 
 runner.test('formatAutoVideoName includes X display name and handle', () => {

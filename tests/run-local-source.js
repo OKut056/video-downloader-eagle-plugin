@@ -90,6 +90,44 @@ function download(url, destPath, timeoutMs) {
     assert(meta.keywords.includes('fixture'), 'expected fixture keyword from fake page');
   });
 
+  runner.test('image and video imports preserve periods in names and remove one URL extension', async () => {
+    const previousEagle = global.eagle;
+    let importedName;
+    let importedExtension;
+    global.eagle = {
+      app: { getPath: async () => tmpRoot },
+      item: {
+        addFromPath: async (filePath, options) => {
+          importedExtension = path.extname(filePath);
+          importedName = options.name;
+          return 'media-id';
+        },
+        getById: async () => ({ name: importedName })
+      }
+    };
+    engine.init({ updateQueueUI() {}, updateProgressOnly() {} });
+
+    try {
+      const imageTitle = 'X post. Part 2. Final_202612271200';
+      const videoTitle = 'Video v1.2. Final cut';
+      for (const [urlPath, name, expected, extension] of [
+        ['/ok/thumb.v1.jpg', imageTitle, imageTitle, '.jpg'],
+        ['/ok/thumb.v1.jpg', 'Fetching...', 'thumb.v1', '.jpg'],
+        ['/ok/video.v1.mp4.mp4', videoTitle, videoTitle, '.mp4'],
+        ['/ok/video.v1.mp4.mp4', 'Fetching...', 'video.v1.mp4', '.mp4']
+      ]) {
+        const item = { id: 'media', url: server.baseUrl + urlPath, name, tempFiles: [] };
+        await engine.downloadVideo(item);
+        equal(item.eagleItemId, 'media-id');
+        equal(item.displayName, expected);
+        equal(importedName, expected);
+        equal(importedExtension, extension);
+      }
+    } finally {
+      global.eagle = previousEagle;
+    }
+  });
+
   try {
     const summary = await runner.run();
     report.summary = summary;

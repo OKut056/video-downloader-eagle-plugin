@@ -980,8 +980,9 @@ function analyzeError(err, url) {
   if (msg.includes('instagram') && (msg.includes('empty media') || msg.includes('api is blocking'))) {
     return { message: 'Instagram blocked extraction', fix: 'Update yt-dlp in Settings > Maintenance and retry.' };
   }
-  if (msg.includes('no video could be found in this tweet') || (msg.includes('[twitter]') && msg.includes('no video'))) {
-    return { message: 'No video found in post', fix: authFix };
+  if (msg.includes('no video could be found in this tweet') || msg.includes('no video found in this tweet') ||
+      (msg.includes('[twitter]') && msg.includes('no video'))) {
+    return { message: 'No video found in post', fix: 'Check which media the original X post contains.' };
   }
 
   // "Not found" patterns — must come BEFORE auth checks so dead pages don't get cookie suggestions
@@ -1014,7 +1015,8 @@ function analyzeError(err, url) {
   if (
     msg.includes('sign in') || msg.includes('log in') || msg.includes('login required') ||
     msg.includes('inappropriate') || msg.includes('certain audiences') || msg.includes('age') ||
-    msg.includes('members') || msg.includes('subscriber')
+    msg.includes('members') || msg.includes('subscriber') ||
+    (isXPostUrl(url) && msg.includes('not authorized to view this protected tweet'))
   ) {
     if (domain && !hasCookies) {
       return { message: 'Authentication required', fix: 'Requires login.', cookieDomain: domain };
@@ -1220,8 +1222,9 @@ async function downloadVideo(queueItem) {
   try {
     await downloadWithYtDlp(queueItem);
   } catch (err) {
+    throwIfCancelled(queueItem);
     if (isXPostUrl(queueItem.url)) {
-      let xPost = queueItem._xPostMedia;
+      let xPost = err.xPhotos || queueItem._xPostMedia;
       if (!xPost || (!xPost.videos.length && !xPost.images.length)) {
         if (callbacks.updateDownloadStatus) callbacks.updateDownloadStatus(queueItem.id, 'Trying X media fallback...');
         xPost = await xMediaResolver.resolveXPost(queueItem.url, {
@@ -1370,20 +1373,24 @@ async function downloadDirectVideo(queueItem) {
     ]);
   }
 
+  const urlPath = new URL(queueItem.url).pathname;
+  const ext = path.extname(urlPath);
   let filename = queueItem.name;
-  if (!filename || filename === 'Fetching...') {
+  if (!filename || filename === 'Fetching...' || filename === 'NA') {
     try {
-      filename = decodeURIComponent(path.basename(new URL(queueItem.url).pathname).replace(/\.[^/.]+$/, ""));
+      filename = decodeURIComponent(path.basename(urlPath, ext));
     } catch {
       filename = `video_${fileHash}`;
     }
+  } else {
+    filename = filename.replace(/\.(mp4|webm|mkv|mov|avi|flv|mp3|m4a|wav|ogg|aac)$/i, '');
   }
 
+  filename = filename.trim();
   queueItem.displayName = filename;
   callbacks.updateQueueUI();
 
-  const ext = path.extname(new URL(queueItem.url).pathname) || '.mp4';
-  const videoFilePath = path.join(tempDir, `eagle_video_${fileHash}${ext}`);
+  const videoFilePath = path.join(tempDir, `eagle_video_${fileHash}${ext || '.mp4'}`);
   queueItem.tempFiles.push(videoFilePath);
 
   await downloadFile(queueItem.url, videoFilePath, (progress, speed) => {
@@ -1406,7 +1413,6 @@ async function downloadDirectVideo(queueItem) {
   queueItem.progress = 95;
   callbacks.updateProgressOnly(queueItem.id, queueItem.progress);
 
-  filename = filename.replace(/\.(mp4|webm|mkv|mov|avi|flv|mp3|m4a|wav|ogg|aac)$/i, '').trim();
   try { queueItem.fileSize = fs.statSync(videoFilePath).size; } catch {}
   throwIfCancelled(queueItem);
   const directItemId = await addQueueItemToEagle(queueItem, videoFilePath, filename, queueItem.url, queueItem.annotation, bestThumbnail(queueItem), true);
@@ -1665,6 +1671,35 @@ function validateDownloadedImageFile(filePath) {
   }
 }
 
+async function downloadImageFile(url, filePath, progressCallback, options = {}) {
+  const candidates = [url];
+  if (xMediaResolver.isTrustedXImageUrl(url)) {
+    const image = new URL(url);
+    if (/^\/media\/[\w-]+(?:\.\w+)?$/.test(image.pathname)) {
+      const format = getDirectImageExtension(url).slice(1);
+      const mediaPath = image.pathname.replace(/\.\w+$/, '');
+      const original = image.origin + mediaPath + '?format=' + format + '&name=orig';
+      const large = image.origin + mediaPath + '?format=' + format + '&name=large';
+      for (const candidate of [original, large]) {
+        if (candidate !== url) candidates.push(candidate);
+      }
+    }
+  }
+
+  for (const [index, candidate] of candidates.entries()) {
+    try {
+      await downloadFile(candidate, filePath, progressCallback, options);
+    } catch (err) {
+      if (index === candidates.length - 1 || !/^HTTP 5\d\d$/.test(err.message)) throw err;
+      continue;
+    }
+    throwIfCancelled(options.queueItem);
+    const validation = validateDownloadedImageFile(filePath);
+    if (!validation.valid) throw new Error(validation.reason);
+    return candidate;
+  }
+}
+
 async function downloadDirectImage(queueItem, imageUrl, sourceUrl) {
   throwIfCancelled(queueItem);
   const downloadUrl = imageUrl || queueItem.url;
@@ -1673,15 +1708,19 @@ async function downloadDirectImage(queueItem, imageUrl, sourceUrl) {
 
   let filename = queueItem.name;
   if (!filename || filename === 'Fetching...' || filename === 'NA') {
-    try { filename = decodeURIComponent(path.basename(new URL(downloadUrl).pathname)); } catch {}
+    filename = '';
+    try {
+      const urlFilename = decodeURIComponent(path.basename(new URL(downloadUrl).pathname));
+      filename = urlFilename.replace(/\.(?:jpe?g|png|webp|gif|avif|bmp)$/i, '');
+    } catch {}
   }
-  filename = String(filename || ('image_' + fileHash)).replace(/\.[^/.]+$/, '').replace(/[<>:"/\\|?*]/g, '').trim() || ('image_' + fileHash);
+  filename = String(filename || '').replace(/[<>:"/\\|?*]/g, '').trim() || ('image_' + fileHash);
   queueItem.displayName = filename;
   callbacks.updateQueueUI();
 
   const imageFilePath = path.join(tempDir, `eagle_image_${fileHash}${getDirectImageExtension(downloadUrl)}`);
   queueItem.tempFiles.push(imageFilePath);
-  await downloadFile(downloadUrl, imageFilePath, (progress, speed) => {
+  await downloadImageFile(downloadUrl, imageFilePath, (progress, speed) => {
     if (isQueueItemCancelled(queueItem)) return;
     queueItem.progress = Math.round(progress * 95);
     if (speed) queueItem.downloadSpeed = speed;
@@ -1689,8 +1728,6 @@ async function downloadDirectImage(queueItem, imageUrl, sourceUrl) {
   }, { queueItem });
 
   throwIfCancelled(queueItem);
-  const validation = validateDownloadedImageFile(imageFilePath);
-  if (!validation.valid) throw new Error(validation.reason);
   try { queueItem.fileSize = fs.statSync(imageFilePath).size; } catch {}
   queueItem.progress = 97;
   callbacks.updateProgressOnly(queueItem.id, 97);
@@ -2264,10 +2301,20 @@ async function downloadWithYtDlp(queueItem) {
             return reject(new Error('Instagram API is blocking yt-dlp — this is a known yt-dlp bug. Try updating yt-dlp or use a different tool'));
           }
           if (lower.includes('[twitter]') && lower.includes('no video could be found')) {
-            const usedGuest = lower.includes('guest token');
-            return reject(new Error(usedGuest
-              ? 'Twitter age-restricted content — cookies not working. Log into X in your connected browser and re-test cookies'
-              : 'Twitter: no video found in this tweet (may be age-restricted — enable cookies)'));
+            const error = new Error('No video could be found in this tweet');
+            const cookieArgs = ['--cookies', '--cookies-from-browser'].flatMap(flag => {
+              const index = args.indexOf(flag);
+              return index === -1 ? [] : args.slice(index, index + 2);
+            });
+            const photos = await xMediaResolver.resolveAuthenticatedXPhotos(videoUrl, {
+              ytDlpPath: state.ytDlpPath,
+              cookieArgs,
+              userAgent: state.USER_AGENT,
+              proxyUrl: state.settings.proxyUrl,
+              queueItem
+            });
+            if (photos.images.length) error.xPhotos = photos;
+            return reject(error);
           }
           if (lower.includes('[youtube]') && (
             lower.includes('provided youtube account cookies are no longer valid')
@@ -3523,7 +3570,10 @@ function downloadFile(url, destPath, progressCallback, options = {}) {
         }).then(resolveOnce).catch(rejectOnce);
       }
 
-      if (response.statusCode !== 200) return rejectOnce(new Error(`HTTP ${response.statusCode}`));
+      if (response.statusCode !== 200) {
+        response.resume();
+        return rejectOnce(new Error(`HTTP ${response.statusCode}`));
+      }
 
       file = fs.createWriteStream(destPath);
       const total = parseInt(response.headers['content-length'], 10) || 0;
@@ -3725,6 +3775,8 @@ module.exports = {
   prepareImportableVideoPath,
   isDirectVideoUrl,
   isDirectImageUrl,
+  getDirectImageExtension,
+  downloadImageFile,
   getXPostSyndicationUrl,
   formatXImageName,
   getOriginalXImageUrl,

@@ -52,7 +52,7 @@ function startFakeVideoServer() {
     const url = new URL(req.url, 'http://127.0.0.1');
     routes.push(url.pathname);
 
-    if (url.pathname === '/ok/video.mp4') {
+    if (url.pathname === '/ok/video.mp4' || url.pathname === '/ok/video.v1.mp4.mp4') {
       res.writeHead(200, {
         'Content-Type': 'video/mp4',
         'Content-Length': video.length,
@@ -62,7 +62,7 @@ function startFakeVideoServer() {
       return;
     }
 
-    if (url.pathname === '/ok/thumb.jpg') {
+    if (url.pathname === '/ok/thumb.jpg' || url.pathname === '/ok/thumb.v1.jpg') {
       res.writeHead(200, {
         'Content-Type': 'image/jpeg',
         'Content-Length': ONE_PIXEL_JPEG.length,
