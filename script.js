@@ -11,6 +11,7 @@ const crypto = require('crypto');
 const state = require(path.join(__dirname, 'modules', 'state'));
 const installer = require(path.join(__dirname, 'modules', 'installer'));
 const engine = require(path.join(__dirname, 'modules', 'download-engine'));
+const { cleanupTempFiles, cleanupOldTempFiles } = require(path.join(__dirname, 'modules', 'download-temp'));
 const siteProfiles = require(path.join(__dirname, 'modules', 'site-profiles'));
 const sourceMonitor = require(path.join(__dirname, 'modules', 'source-monitor'));
 const nsfwDetector = require(path.join(__dirname, 'modules', 'nsfw-detector'));
@@ -719,7 +720,7 @@ let settings = {
   tutorialShown: false
 };
 
-const PLUGIN_VERSION = 'v3.1.2';
+const PLUGIN_VERSION = 'v3.1.3';
 
 const SETTINGS_SCHEMA_VERSION = 2;
 const HISTORY_SCHEMA_VERSION = 4;
@@ -1070,7 +1071,6 @@ engine.init({
   saveQueue,
   checkYtDlp,
   showStatus,
-  cleanupTempFiles,
   isValidUrl,
   getBrowserDefinitions() { return BROWSER_DEFINITIONS; },
   updateDownloadStatus(itemId, text) {
@@ -1323,7 +1323,7 @@ async function initializePlugin() {
     }
 
     // Cleanup any leftover temp files from previous sessions
-    cleanupOldTempFiles();
+    cleanupOldTempFiles(state.tempDir);
 
     updateIndicator(ytdlpFound ? 'Ready' : 'yt-dlp missing', ytdlpFound ? 'success' : 'error');
     updateNetworkDot(navigator.onLine);
@@ -1451,31 +1451,6 @@ eagle.onLibraryChanged(async (libraryPath) => {
 
   showStatus('Library changed - folders reloaded', 'info');
 });
-
-function cleanupOldTempFiles() {
-  if (!state.tempDir) return;
-
-  try {
-    const files = fs.readdirSync(state.tempDir);
-    const oldFiles = files.filter(f =>
-      (f.startsWith('eagle_ytdlp_') || f.startsWith('eagle_video_') || f.startsWith('eagle_thumb_')) &&
-      Date.now() - fs.statSync(path.join(state.tempDir, f)).mtimeMs > 3600000 // Older than 1 hour
-    );
-
-    oldFiles.forEach(f => {
-      try {
-        fs.unlinkSync(path.join(state.tempDir, f));
-        // eagle.log.info('Cleaned up old temp file:', f);
-      } catch (e) {}
-    });
-
-    // if (oldFiles.length > 0) {
-    //   eagle.log.info(`Cleaned up ${oldFiles.length} old temp files`);
-    // }
-  } catch (e) {
-    // eagle.log.warn('Could not cleanup old temp files:', e.message);
-  }
-}
 
 async function loadSettings() {
   try {
@@ -8426,6 +8401,7 @@ async function fetchQueueItemThumbnail(item, skipCookies = false) {
 }
 
 let queuePumpTimer = null;
+const runningDownloads = new WeakMap();
 
 function hasReadyPendingDownload() {
   const now = Date.now();
@@ -8527,6 +8503,8 @@ async function processNextDownload() {
 
   eagle.log.info('Starting download: ' + nextItem.url);
 
+  const tempFiles = [];
+  nextItem.tempFiles = tempFiles;
   nextItem.status = 'downloading';
   const startedAtMs = Date.now();
   nextItem.startedAt = new Date(startedAtMs).toISOString();
@@ -8545,6 +8523,8 @@ async function processNextDownload() {
     queueNotification('Download Started', nextItem.displayName);
   }
 
+  let retryAfterCancellation = false;
+  runningDownloads.set(nextItem, false);
   try {
     await engine.downloadVideo(nextItem);
     if (nextItem.status === 'cancelled') throw new Error('cancelled');
@@ -8561,7 +8541,9 @@ async function processNextDownload() {
     showStatus('Added to Eagle!', 'success');
     queueNotification('Complete', nextItem.displayName);
   } catch (err) {
-    if (err.message === 'stalled' && (nextItem.stallCount || 0) < 3) {
+    if (nextItem.status === 'cancelled' || err.message === 'cancelled') {
+      // The cancelled run still owns its files until it exits.
+    } else if (err.message === 'stalled' && (nextItem.stallCount || 0) < 3) {
       // Auto-requeue stalled downloads (up to 3 times)
       nextItem.stallCount = (nextItem.stallCount || 0) + 1;
       nextItem.status = 'pending';
@@ -8572,7 +8554,7 @@ async function processNextDownload() {
       processRegistry.unregisterQueueProcess(nextItem, nextItem.id);
       scheduleQueuePump(300);
       return;
-    } else if (err.message !== 'cancelled') {
+    } else {
       const errLower = (err.message || '').toLowerCase();
 
       // Rate limit (429) — auto-requeue with longer backoff
@@ -8656,36 +8638,22 @@ async function processNextDownload() {
       showStatus(`Failed: ${nextItem.error}. ${fixSuggestion}`, 'error');
       queueNotification('Failed', nextItem.displayName);
       maybeAutoStartLoginCapture(nextItem);
-    } else {
-      // eagle.log.info('Download cancelled:', nextItem.url);
     }
   } finally {
-    const filesToClean = (nextItem.tempFiles || []).slice();
-    setTimeout(() => cleanupTempFiles(filesToClean), 2500);
+    retryAfterCancellation = runningDownloads.get(nextItem);
+    runningDownloads.delete(nextItem);
+    // Give Eagle time to copy the import before removing this attempt's files.
+    setTimeout(() => cleanupTempFiles(tempFiles), 2500);
   }
 
   processRegistry.unregisterQueueProcess(nextItem, nextItem.id);
+  if (retryAfterCancellation && nextItem.status === 'cancelled') retryDownload(nextItem.id);
   updateQueueUI();
   updateWakeLock();
   const finalActive = getActiveDownloadCount();
   updateIndicator(finalActive > 0 ? `Downloading ${finalActive}` : 'Ready', finalActive > 0 ? 'info' : 'success');
 
   scheduleQueuePump(300);
-}
-
-function cleanupTempFiles(files) {
-  if (!files || !Array.isArray(files)) return;
-
-  files.forEach(f => {
-    try {
-      if (f && fs.existsSync(f)) {
-        fs.unlinkSync(f);
-        // eagle.log.info('Cleaned up temp file:', path.basename(f));
-      }
-    } catch (e) {
-      // eagle.log.warn('Failed to cleanup temp file:', f, e.message);
-    }
-  });
 }
 
 function updateQueueUI() {
@@ -10024,7 +9992,6 @@ function cancelDownload(itemId, force = false) {
     processRegistry.killQueueItemProcesses(item, killProcess);
     item.status = 'cancelled';
     item.error = 'Cancelled';
-    setTimeout(() => cleanupTempFiles(item.tempFiles), 2500);
     scheduleQueuePump(100);
   } else if (item.status === 'pending') {
     item.status = 'cancelled';
@@ -10079,6 +10046,10 @@ function showCancelConfirmDialog(item, itemId) {
 function retryDownload(itemId) {
   const item = state.downloadQueue.find(i => i.id === parseFloat(itemId));
   if (!item || !['error', 'cancelled', 'interrupted'].includes(item.status)) return;
+  if (runningDownloads.has(item)) {
+    runningDownloads.set(item, true);
+    return;
+  }
 
   item.status = 'pending';
   item.progress = 0;

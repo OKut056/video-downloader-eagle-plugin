@@ -15,6 +15,7 @@ const cookieSourceResolver = require('./cookie-source-resolver');
 const commandUtils = require('./command-utils');
 const processRegistry = require('./process-registry');
 const xMediaResolver = require('./x-media-resolver');
+const { trackDownloadStem } = require('./download-temp');
 
 let callbacks = {};
 
@@ -1195,7 +1196,7 @@ async function downloadVideo(queueItem) {
       const success = await tryPageFallback(queueItem);
       if (success) return;
     } catch (e) {
-      if (e.code === 'PAGE_ACCESS_BLOCK' || e.accessBlock) throw e;
+      if (e.message === 'stalled' || e.code === 'PAGE_ACCESS_BLOCK' || e.accessBlock) throw e;
       eagle.log.warn('Profile-recommended fallback failed, running full chain: ' + e.message);
     }
   } else if (recommendation === 'page-scrape' || recommendation === 'headless') {
@@ -1223,6 +1224,7 @@ async function downloadVideo(queueItem) {
     await downloadWithYtDlp(queueItem);
   } catch (err) {
     throwIfCancelled(queueItem);
+    if (err.message === 'stalled') throw err;
     if (isXPostUrl(queueItem.url)) {
       let xPost = err.xPhotos || queueItem._xPostMedia;
       if (!xPost || (!xPost.videos.length && !xPost.images.length)) {
@@ -1301,7 +1303,7 @@ async function downloadVideo(queueItem) {
         if (success) return;
       } catch (ogErr) {
         eagle.log.warn('Page-scrape fallback failed: ' + ogErr.message);
-        if (ogErr.code === 'PAGE_ACCESS_BLOCK' || ogErr.accessBlock) {
+        if (ogErr.message === 'stalled' || ogErr.code === 'PAGE_ACCESS_BLOCK' || ogErr.accessBlock) {
           throw ogErr;
         }
         // If page-scrape found a video URL but download failed, show that error (not the original "not supported")
@@ -1342,10 +1344,14 @@ async function downloadVideo(queueItem) {
             return;
           } catch (ae) {
             queueItem.url = savedUrl;
+            if (ae.message === 'stalled') throw ae;
             eagle.log.warn('Archive download failed: ' + ae.message);
           }
         }
-      } catch (e) { eagle.log.warn('Wayback check failed: ' + e.message); }
+      } catch (e) {
+        if (e.message === 'stalled') throw e;
+        eagle.log.warn('Wayback check failed: ' + e.message);
+      }
     }
     throw err;
   }
@@ -1425,12 +1431,12 @@ async function downloadDirectVideo(queueItem) {
 // Returns { videoPath, thumbPath } or throws error if video not found
 // ============================================================================
 function findDownloadedFiles(tempDir, hash, prefix = 'eagle_ytdlp_') {
-  const pattern = `${prefix}${hash}`;
+  const pattern = `${prefix}${hash}.`;
   const allMatching = fs.readdirSync(tempDir).filter(f => f.startsWith(pattern));
 
   // Find video file (exclude thumbnails and subtitle files)
   const videoFiles = allMatching.filter(f =>
-    !f.match(/\.(jpg|webp|png|srt|vtt|ass|lrc)$/)
+    !f.match(/\.(jpg|webp|png|srt|vtt|ass|lrc|ytdl)$|\.part-Frag\d+/i)
   ).sort((a, b) => {
     const aPart = /\.part$/i.test(a);
     const bPart = /\.part$/i.test(b);
@@ -1737,6 +1743,7 @@ async function downloadDirectImage(queueItem, imageUrl, sourceUrl) {
 }
 
 async function downloadWithYtDlp(queueItem) {
+  const tempFiles = queueItem.tempFiles;
   let videoUrl = queueItem.url;
 
   try {
@@ -1747,8 +1754,9 @@ async function downloadWithYtDlp(queueItem) {
 
   const tempDir = await eagle.app.getPath('temp');
   const fileHash = urlHash(videoUrl);
+  const stem = trackDownloadStem(tempDir, 'eagle_ytdlp_', tempFiles);
   const isAudioOnly = queueItem.format === 'mp3';
-  const outputFile = path.join(tempDir, `eagle_ytdlp_${fileHash}.%(ext)s`);
+  const outputFile = path.join(tempDir, `${stem}.%(ext)s`);
 
   const ffmpegPath = await resolveFfmpegPath();
   const savedSessionCookiesPath = createSavedSessionCookiesFile(videoUrl, queueItem);
@@ -1784,6 +1792,7 @@ async function downloadWithYtDlp(queueItem) {
 
   return new Promise((resolve, reject) => {
     let inactivityTimeout = null;
+    let stalled = false;
     let lastActivityTime = Date.now();
     const dlCtx = queueItem.downloadContext || createDownloadContext();
     queueItem.downloadContext = dlCtx;
@@ -1805,6 +1814,7 @@ async function downloadWithYtDlp(queueItem) {
       lastActivityTime = Date.now();
       if (inactivityTimeout) clearTimeout(inactivityTimeout);
       inactivityTimeout = setTimeout(() => {
+        stalled = true;
         const inactiveSeconds = Math.round((Date.now() - lastActivityTime) / 1000);
         eagle.log.error('Download timed out after ' + inactiveSeconds + 's of no progress');
         const proc = state.activeProcesses.get(queueItem.id);
@@ -2072,6 +2082,7 @@ async function downloadWithYtDlp(queueItem) {
     }
 
     function startDownload() {
+      if (stalled) return;
       if (isQueueItemCancelled(queueItem)) return reject(new Error('cancelled'));
       const args = buildBaseYtDlpArgs(outputFile, {
         formatString,
@@ -2140,6 +2151,7 @@ async function downloadWithYtDlp(queueItem) {
       let seenDownloadProgress = false;
 
       const processOutput = (output) => {
+        if (stalled) return;
         allOutput += output;
 
         // Reset inactivity timeout on any output (shows yt-dlp is working)
@@ -2188,12 +2200,14 @@ async function downloadWithYtDlp(queueItem) {
       ytdlp.stderr.on('data', (data) => processOutput(stderrDecoder.write(data)));
 
       ytdlp.on('error', (err) => {
+        if (stalled) return;
         if (inactivityTimeout) clearTimeout(inactivityTimeout);
         processRegistry.unregisterQueueProcess(queueItem, queueItem.id);
         reject(new Error(`yt-dlp error: ${err.message}`));
       });
 
       ytdlp.on('close', async (code) => {
+        if (stalled) return;
         if (inactivityTimeout) clearTimeout(inactivityTimeout);
         processRegistry.unregisterQueueProcess(queueItem, queueItem.id);
 
@@ -2212,7 +2226,7 @@ async function downloadWithYtDlp(queueItem) {
 
           // Check if file was downloaded despite non-zero exit (post-processing failure)
           try {
-            const { videoPath: rescuePath, subtitleFiles: rescueSubs } = findDownloadedFiles(tempDir, fileHash);
+            const { videoPath: rescuePath } = findDownloadedFiles(tempDir, stem, '');
             if (rescuePath && fs.existsSync(rescuePath) && fs.statSync(rescuePath).size > 0) {
               const rescuePrepared = prepareImportableVideoPath(rescuePath);
               const rescueImportPath = rescuePrepared.videoPath;
@@ -2220,13 +2234,6 @@ async function downloadWithYtDlp(queueItem) {
               // Jump to the success path
               queueItem.progress = 90;
               callbacks.updateQueueUI();
-              queueItem.tempFiles.push(rescuePath);
-              if (rescueImportPath !== rescuePath) queueItem.tempFiles.push(rescueImportPath);
-              rescuePrepared.extraTempFiles.forEach(f => {
-                if (!queueItem.tempFiles.includes(f)) queueItem.tempFiles.push(f);
-              });
-              if (rescueSubs) rescueSubs.forEach(f => queueItem.tempFiles.push(f));
-
               let filename = queueItem.displayName || queueItem.name || '';
               if (!filename || filename === 'Fetching...' || filename === 'NA') {
                 filename = path.basename(rescueImportPath, path.extname(rescueImportPath)).replace(/^eagle_(ytdlp|hls|og|video)_[a-f0-9]+/, 'video');
@@ -2396,16 +2403,9 @@ async function downloadWithYtDlp(queueItem) {
 
         try {
           // Find downloaded video and thumbnail files
-          const { videoPath: videoFilePath, thumbPath, subtitleFiles } = findDownloadedFiles(tempDir, fileHash);
+          const { videoPath: videoFilePath, thumbPath } = findDownloadedFiles(tempDir, stem, '');
           const ytdlpPrepared = prepareImportableVideoPath(videoFilePath);
           const importFilePath = ytdlpPrepared.videoPath;
-          queueItem.tempFiles.push(videoFilePath);
-          if (importFilePath !== videoFilePath) queueItem.tempFiles.push(importFilePath);
-          ytdlpPrepared.extraTempFiles.forEach(f => {
-            if (!queueItem.tempFiles.includes(f)) queueItem.tempFiles.push(f);
-          });
-          if (thumbPath) queueItem.tempFiles.push(thumbPath);
-          if (subtitleFiles) subtitleFiles.forEach(f => queueItem.tempFiles.push(f));
 
           // If title fetch is still running, wait up to 8s for it
           if (queueItem._titlePromise && (!queueItem.name || queueItem.name === 'Fetching...' || queueItem.name === 'NA')) {
@@ -2458,7 +2458,6 @@ async function downloadWithYtDlp(queueItem) {
           // CRITICAL: Check if cancelled before adding to Eagle
           if (queueItem.status === 'cancelled') {
             // eagle.log.info('Download was cancelled, skipping Eagle import');
-            callbacks.cleanupTempFiles(queueItem.tempFiles);
             return reject(new Error('cancelled'));
           }
 
@@ -3215,7 +3214,7 @@ async function tryFallbackDownload(queueItem, found, domain) {
     return 'done';
   } catch (dlErr) {
     const msg = (dlErr.message || '').toLowerCase();
-    if (msg === 'cancelled') throw dlErr;
+    if (msg === 'cancelled' || msg === 'stalled') throw dlErr;
     eagle.log.warn('Fallback download failed: ' + dlErr.message);
     if (msg.includes('403') || msg.includes('forbidden')) return '403';
     return 'error';
@@ -3224,9 +3223,11 @@ async function tryFallbackDownload(queueItem, found, domain) {
 
 async function downloadHlsWithYtDlp(queueItem, m3u8Url, thumbnailUrl, refererOverride, skipCookies = false) {
   throwIfCancelled(queueItem);
+  const tempFiles = queueItem.tempFiles;
   const tempDir = await eagle.app.getPath('temp');
   const fileHash = urlHash(m3u8Url);
-  const outputFile = path.join(tempDir, `eagle_hls_${fileHash}.%(ext)s`);
+  const stem = trackDownloadStem(tempDir, 'eagle_hls_', tempFiles);
+  const outputFile = path.join(tempDir, `${stem}.%(ext)s`);
 
   const isAudioOnly = queueItem.format === 'mp3';
   const formatString = buildFormatString(queueItem.quality, isAudioOnly);
@@ -3281,6 +3282,7 @@ async function downloadHlsWithYtDlp(queueItem, m3u8Url, thumbnailUrl, refererOve
 
   args.push(m3u8Url);
 
+  throwIfCancelled(queueItem);
   eagle.log.info('Starting yt-dlp HLS download with ' + args.length + ' args');
 
   return new Promise((resolve, reject) => {
@@ -3323,6 +3325,7 @@ async function downloadHlsWithYtDlp(queueItem, m3u8Url, thumbnailUrl, refererOve
     let allStderr = '';
 
     const processOutput = (output) => {
+      if (settled) return;
       resetInactivityTimeout();
       if (queueItem.status === 'cancelled') {
         if (ytdlp) callbacks.killProcess(ytdlp);
@@ -3358,6 +3361,7 @@ async function downloadHlsWithYtDlp(queueItem, m3u8Url, thumbnailUrl, refererOve
     });
 
     ytdlp.on('close', async (code) => {
+      if (settled) return;
       if (inactivityTimeout) clearTimeout(inactivityTimeout);
       stdoutDecoder.end();
       allStderr += stderrDecoder.end();
@@ -3366,7 +3370,7 @@ async function downloadHlsWithYtDlp(queueItem, m3u8Url, thumbnailUrl, refererOve
       // Check if file exists even on non-zero exit (post-processing can fail after download completes)
       let found;
       try {
-        found = findDownloadedFiles(tempDir, fileHash, 'eagle_hls_');
+        found = findDownloadedFiles(tempDir, stem, '');
       } catch {}
 
       if (code !== 0 && (!found || !found.videoPath)) {
@@ -3380,16 +3384,9 @@ async function downloadHlsWithYtDlp(queueItem, m3u8Url, thumbnailUrl, refererOve
       }
 
       try {
-        const { videoPath, thumbPath, subtitleFiles: hlsSubs } = found || findDownloadedFiles(tempDir, fileHash, 'eagle_hls_');
+        const { videoPath } = found || findDownloadedFiles(tempDir, stem, '');
         const hlsPrepared = prepareImportableVideoPath(videoPath);
         const hlsVideoPath = hlsPrepared.videoPath;
-        queueItem.tempFiles.push(videoPath);
-        if (hlsVideoPath !== videoPath) queueItem.tempFiles.push(hlsVideoPath);
-        hlsPrepared.extraTempFiles.forEach(f => {
-          if (!queueItem.tempFiles.includes(f)) queueItem.tempFiles.push(f);
-        });
-        if (thumbPath) queueItem.tempFiles.push(thumbPath);
-        if (hlsSubs) hlsSubs.forEach(f => queueItem.tempFiles.push(f));
 
         queueItem.progress = 97;
         callbacks.updateProgressOnly(queueItem.id, 97);

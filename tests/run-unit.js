@@ -12,6 +12,7 @@ const ROOT = path.resolve(__dirname, '..');
 const aiSort = require(path.join(ROOT, 'modules', 'ai-sort'));
 const engine = require(path.join(ROOT, 'modules', 'download-engine'));
 const contentFilter = require(path.join(ROOT, 'modules', 'content-filter'));
+const downloadTemp = require(path.join(ROOT, 'modules', 'download-temp'));
 const cookieSourceResolver = require(path.join(ROOT, 'modules', 'cookie-source-resolver'));
 const headlessExtractor = require(path.join(ROOT, 'modules', 'headless-extractor'));
 const historyDedupe = require(path.join(ROOT, 'modules', 'history-dedupe'));
@@ -40,7 +41,7 @@ state.settings = {
 const tmpRoot = path.join(os.tmpdir(), 'video-downloader-unit-tests');
 ensureDir(tmpRoot);
 
-function writeFileWithHeader(fileName, header, size) {
+function writeFileWithHeader(fileName, header, size = Buffer.byteLength(header)) {
   const target = path.join(tmpRoot, fileName);
   const buf = Buffer.alloc(size, 0);
   Buffer.from(header).copy(buf, 0);
@@ -214,6 +215,52 @@ runner.test('findDownloadedFiles prefers finalized files over matching part file
 
   equal(result.videoPath, final);
   assert(result.videoPath !== part, 'expected finalized file to win over .part file');
+});
+
+runner.test('download cleanup removes sidecars from only the finished attempt', () => {
+  for (const prefix of ['eagle_ytdlp_', 'eagle_hls_']) {
+    const files = [];
+    const stem = downloadTemp.trackDownloadStem(tmpRoot, prefix, files);
+    const nextFiles = [];
+    const nextStem = downloadTemp.trackDownloadStem(tmpRoot, prefix, nextFiles);
+    assert(stem !== nextStem, 'expected a new stem on retry');
+
+    const part = writeFileWithHeader(`${stem}.mp4.part`, 'partial');
+    const fragment = writeFileWithHeader(`${stem}.mp4.part-Frag1`, 'fragment');
+    const stateFile = writeFileWithHeader(`${stem}.ytdl`, 'state');
+    const thumb = writeFileWithHeader(`${stem}.webp`, 'thumbnail');
+    const retry = writeFileWithHeader(`${nextStem}.mp4.part`, 'retry');
+    const unrelated = writeFileWithHeader(`${stem}-other.mp4`, 'unrelated');
+
+    equal(engine.findDownloadedFiles(tmpRoot, stem, '').videoPath, part);
+    downloadTemp.cleanupTempFiles(files);
+    downloadTemp.cleanupTempFiles(files);
+
+    for (const file of [part, fragment, stateFile, thumb]) {
+      assert(!fs.existsSync(file), 'expected attempt file to be removed: ' + file);
+    }
+    assert(fs.existsSync(retry), 'expected retry files to survive');
+    assert(fs.existsSync(unrelated), 'expected similarly named files to survive');
+    downloadTemp.cleanupTempFiles([...nextFiles, unrelated]);
+  }
+});
+
+runner.test('startup cleanup removes old HLS partials and keeps recent or unrelated files', () => {
+  const oldPartial = writeFileWithHeader('eagle_hls_abc123def456.mp4.part', 'partial');
+  const recentFiles = [];
+  const recentStem = downloadTemp.trackDownloadStem(tmpRoot, 'eagle_hls_', recentFiles);
+  const recentPartial = writeFileWithHeader(`${recentStem}.mp4.part`, 'recent');
+  const unrelated = writeFileWithHeader('eagle_hls_notes.txt', 'unrelated');
+  const old = new Date(Date.now() - 2 * 3600000);
+  fs.utimesSync(oldPartial, old, old);
+  fs.utimesSync(unrelated, old, old);
+
+  downloadTemp.cleanupOldTempFiles(tmpRoot);
+
+  assert(!fs.existsSync(oldPartial), 'expected old HLS partial to be removed');
+  assert(fs.existsSync(recentPartial), 'expected recent partial to survive');
+  assert(fs.existsSync(unrelated), 'expected unrelated file to survive');
+  downloadTemp.cleanupTempFiles([...recentFiles, unrelated]);
 });
 
 runner.test('cleanVideoTitle strips platform and quality junk from download titles', () => {

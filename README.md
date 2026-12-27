@@ -4,7 +4,7 @@
 
 这是 [Karasuda9/video-downloader-eagle-plugin](https://github.com/Karasuda9/video-downloader-eagle-plugin) 的个人维护 fork，由 `OKut056` 在原项目基础上继续维护和增强。
 
-当前版本：`3.1.2`
+当前版本：`3.1.3`
 
 [下载插件 ZIP](https://github.com/OKut056/video-downloader-eagle-plugin/releases/latest/download/Video-Downloader-Eagle.zip) · [版本发布记录](https://github.com/OKut056/video-downloader-eagle-plugin/releases) · [开发文档](#开发与维护)
 
