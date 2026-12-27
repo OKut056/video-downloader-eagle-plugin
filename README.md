@@ -4,7 +4,7 @@
 
 这是 [Karasuda9/video-downloader-eagle-plugin](https://github.com/Karasuda9/video-downloader-eagle-plugin) 的个人维护 fork，由 `OKut056` 在原项目基础上继续维护和增强。
 
-当前版本：`3.1.3`
+当前版本：`3.1.4`
 
 [下载插件 ZIP](https://github.com/OKut056/video-downloader-eagle-plugin/releases/latest/download/Video-Downloader-Eagle.zip) · [版本发布记录](https://github.com/OKut056/video-downloader-eagle-plugin/releases) · [开发文档](#开发与维护)
 
@@ -19,7 +19,7 @@
 - 改进媒体类型判断，避免把网页、JSON、缩略图或损坏文件当成视频导入。
 - 加强限流、网络故障、鉴权失败、过期 Cookie 和失败重试处理。
 - 改进 Smart Sort、历史记录、缩略图缓存和重复链接识别。
-- `main` 新增简体中文和 English 切换。已发布的 ZIP 以对应版本标签为准。
+- 新增简体中文和 English 切换，下载、队列、历史记录和常用设置已提供中文文案。
 
 ## 功能
 
@@ -55,7 +55,7 @@
 3. 加入下载队列。
 4. 下载完成后，媒体会自动导入当前 Eagle 素材库。
 
-从 `main` 加载的插件可在 **Settings → General → Language** 切换简体中文和 English。切换立即生效，下次启动会恢复上次选择。
+在 **Settings → General → Language** 可切换简体中文和 English。切换立即生效，下次启动会恢复上次选择。
 
 ### 自动化
 
