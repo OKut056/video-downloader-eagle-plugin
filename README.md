@@ -6,6 +6,8 @@
 
 当前版本：`3.1.1`
 
+[下载插件 ZIP](https://github.com/OKut056/video-downloader-eagle-plugin/archive/refs/heads/main.zip) · [安装步骤](#安装) · [开发源码与文档](https://github.com/OKut056/video-downloader-eagle-plugin/tree/codex/video-downloader-clean-upload#readme)
+
 ## 本 fork 的增强
 
 - 增强 X/Twitter 图片与视频下载，支持常规解析失败后的可信回退。
@@ -37,8 +39,8 @@
 
 ## 安装
 
-1. 在本仓库 `main` 分支点击 **Code → Download ZIP**。
-2. 解压完整仓库，不要只下载单个文件。
+1. [下载插件 ZIP](https://github.com/OKut056/video-downloader-eagle-plugin/archive/refs/heads/main.zip)。
+2. 解压 ZIP。
 3. 在 Eagle 的本地插件/开发者插件功能中加载解压后的目录。
 4. 打开 `Video Downloader - dev`。
 5. 首次启动时，按界面提示自动安装 yt-dlp、Deno 和 FFmpeg。
