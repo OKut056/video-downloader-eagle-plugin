@@ -2,15 +2,7 @@
 
 ## 1. 文档目的
 
-本文用于把“下载时根据 URL 自动选择对应 Cookie 文件”的需求交接给后续对话或开发者。
-
-本文只基于当前 clean-upload 分支的源码结构和本次需求编写，不依赖项目中的其他 Markdown 说明文档。
-
-当前代码基线：
-
-- 分支：`codex/video-downloader-clean-upload`
-- 目标功能：为不同网站配置不同 Cookie 文件，并在下载时自动路由到正确的 Cookie 文件。
-- 本次只定义需求和实现边界，不包含功能代码实现。
+本文记录维护 fork 的 `main` 上待开发的功能，为不同网站保存各自的 Cookie 文件配置，下载时根据 URL 自动选择。计划入口为 **设置 → 高级 → Cookies**，用户可在同一处添加、编辑、启停多个站点配置。
 
 ## 2. 用户需求
 
@@ -40,7 +32,7 @@ youtube.com 或 youtu.be   -> youtube.txt
 
 ## 3. 当前代码现状
 
-当前代码已经支持 Cookie，但仍然是“全局单一来源”模式：
+手动配置的 Cookie 文件目前只有一个全局路径。插件另有浏览器 Cookie 的站点匹配，以及按域名保存的登录会话。
 
 - `script.js` 中的 `settings` 只有一组全局 Cookie 配置：
   - `cookieMethod`
@@ -49,6 +41,7 @@ youtube.com 或 youtu.be   -> youtube.txt
 - `modules/download-engine.js` 中的 `addCookieArgs()` 会把全局 Cookie 添加到 yt-dlp 参数。
 - `buildBaseYtDlpArgs()` 已支持通过 `opts.cookieArgs` 或 `opts.cookiesPath` 传入本次下载专用 Cookie。
 - `modules/cookie-source-resolver.js` 已有 URL 相关 Cookie 解析逻辑，但当前自动检测主要针对 YouTube 浏览器 Cookie。
+- `customCookieSites` 是浏览器 Cookie 适用域名列表。列表里的域名共用全局浏览器配置。
 - `modules/session-store.js` 已支持按网站保存会话 Cookie。
 - Headless 提取流程也会读取现有的全局浏览器 Cookie或 Cookie 文件。
 
@@ -349,17 +342,3 @@ MVP 不要求复杂的拖拽排序；优先保证配置清楚、可读、可验�
 5. 加入旧版全局 Cookie 回退。
 6. 再实现设置界面的 Profile 管理。
 7. 最后补充文件检查、错误提示和并发测试。
-
-## 15. 交接给下一对话时的简短说明
-
-请基于当前 `codex/video-downloader-clean-upload` 分支，实现本文档中的“按网站自动选择 Cookie Profile”功能。
-
-优先修改：
-
-1. `modules/cookie-source-resolver.js`
-2. `modules/download-engine.js`
-3. `script.js`
-4. `index.html`
-5. `styles.css`
-
-先做 Cookie 路由核心和测试，再做 UI。不要删除现有 Cookie、YouTube 自动检测、会话 Cookie、下载 fallback 和旧版全局 Cookie 兼容逻辑。

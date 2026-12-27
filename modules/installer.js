@@ -11,6 +11,11 @@ const { spawn, execFile } = require('child_process');
 
 const state = require('./state');
 const commandUtils = require('./command-utils');
+const { translate } = require('./i18n');
+
+function t(message, values) {
+  return translate(state.settings?.language, message, values);
+}
 
 let callbacks = {};
 
@@ -361,12 +366,12 @@ function showInstallModal(missing) {
   const ffmpegStatus = document.getElementById('ffmpegStatus');
 
   if (!missing.ytdlp) {
-    ytdlpStatus.innerHTML = '<span class="status-completed"><svg class="status-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Installed</span>';
+    ytdlpStatus.innerHTML = '<span class="status-completed"><svg class="status-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> ' + t('Installed') + '</span>';
     document.getElementById('installItemYtdlp').classList.add('completed');
   }
 
   if (!missing.ffmpeg) {
-    ffmpegStatus.innerHTML = '<span class="status-completed"><svg class="status-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Installed</span>';
+    ffmpegStatus.innerHTML = '<span class="status-completed"><svg class="status-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> ' + t('Installed') + '</span>';
     document.getElementById('installItemFfmpeg').classList.add('completed');
   }
 
@@ -375,7 +380,7 @@ function showInstallModal(missing) {
   const denoItem = document.getElementById('installItemDeno');
   if (denoStatus && denoItem) {
     if (!missing.deno) {
-      denoStatus.innerHTML = '<span class="status-completed"><svg class="status-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Installed</span>';
+      denoStatus.innerHTML = '<span class="status-completed"><svg class="status-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> ' + t('Installed') + '</span>';
       denoItem.classList.add('completed');
     }
   }
@@ -395,7 +400,7 @@ function showInstallModal(missing) {
 
   const sizeText = document.getElementById('installSizeText');
   if (sizeText) {
-    sizeText.textContent = `Total download: ~${totalSize} MB (one-time setup)`;
+    sizeText.textContent = t('Total download: ~{size} MB (one-time setup)', { size: totalSize });
   }
 
   // Show appropriate action buttons based on what's missing
@@ -438,7 +443,7 @@ function setupInstallModalListeners(missing) {
 
   const handleStart = async () => {
     startBtn.disabled = true;
-    startBtn.innerHTML = '<span class="status-spinner"></span> Installing...';
+    startBtn.innerHTML = '<span class="status-spinner"></span> ' + t('Installing...');
 
     try {
       await runInstallation(missing);
@@ -446,7 +451,7 @@ function setupInstallModalListeners(missing) {
       eagle.log.error('Installation failed: ' + (err.message || err));
       showInstallError(err.message || 'Installation failed');
       startBtn.disabled = false;
-      startBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg> Retry Installation';
+      startBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg> ' + t('Retry Installation');
     }
   };
 
@@ -472,7 +477,7 @@ function setupInstallModalListeners(missing) {
 
   const handleInstallAnyway = async () => {
     installAnywayBtn.disabled = true;
-    installAnywayBtn.innerHTML = '<span class="status-spinner"></span> Installing...';
+    installAnywayBtn.innerHTML = '<span class="status-spinner"></span> ' + t('Installing...');
 
     try {
       // Hide FFmpeg actions, show progress
@@ -483,7 +488,7 @@ function setupInstallModalListeners(missing) {
       showInstallError(err.message || 'Installation failed');
       document.getElementById('installFfmpegActions').style.display = 'flex';
       installAnywayBtn.disabled = false;
-      installAnywayBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg> Install Anyway';
+      installAnywayBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg> ' + t('Install Anyway');
     }
   };
 
@@ -1103,7 +1108,7 @@ function updateInstallStatus(dep, statusType, text) {
     span.className = className;
     if (iconHtml) span.insertAdjacentHTML('beforeend', iconHtml);
     if (iconHtml) span.appendChild(document.createTextNode(' '));
-    span.appendChild(document.createTextNode(label || ''));
+    span.appendChild(document.createTextNode(t(label || '')));
     statusEl.appendChild(span);
   };
 
@@ -1133,9 +1138,9 @@ function updateInstallProgress(label, percent, detail) {
   const barEl = document.getElementById('installProgressBar');
   const detailEl = document.getElementById('installProgressDetail');
 
-  if (labelEl) labelEl.textContent = label;
+  if (labelEl) labelEl.textContent = t(label);
   if (barEl) barEl.style.width = `${percent}%`;
-  if (detailEl) detailEl.textContent = detail;
+  if (detailEl) detailEl.textContent = t(detail);
 }
 
 function showInstallError(message) {
@@ -1144,7 +1149,7 @@ function showInstallError(message) {
   const progressEl = document.getElementById('installProgress');
 
   if (progressEl) progressEl.style.display = 'none';
-  if (messageEl) messageEl.textContent = message;
+  if (messageEl) messageEl.textContent = t(message);
   if (errorEl) errorEl.style.display = 'block';
 }
 

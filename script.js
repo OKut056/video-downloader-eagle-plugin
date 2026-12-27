@@ -28,6 +28,7 @@ const persistence = require(path.join(__dirname, 'modules', 'persistence'));
 const processRegistry = require(path.join(__dirname, 'modules', 'process-registry'));
 const secureStore = require(path.join(__dirname, 'modules', 'secure-store'));
 const commandUtils = require(path.join(__dirname, 'modules', 'command-utils'));
+const i18n = require(path.join(__dirname, 'modules', 'i18n'));
 
 // Catch stray Eagle API rejections (e.g. corrupted library items)
 window.addEventListener('unhandledrejection', (e) => {
@@ -145,7 +146,7 @@ function updateLoadingProgress(percent, status) {
     loadingBar.style.width = `${percent}%`;
   }
   if (loadingStatus && status) {
-    loadingStatus.textContent = status;
+    loadingStatus.textContent = t(status);
   }
 }
 
@@ -640,6 +641,7 @@ let settings = {
   schemaVersion: 1,
   // Appearance
   theme: 'auto',  // 'auto', 'dark', 'blue', 'purple'
+  language: i18n.DEFAULT_LANGUAGE,
   alwaysOnTop: false,
   notifications: true,
   lastQuality: 'best',
@@ -756,6 +758,7 @@ function toFiniteNumber(value, fallback = 0) {
 
 function normalizeSettingsForSchema(loaded) {
   const merged = { ...settings, ...loaded };
+  merged.language = i18n.normalizeLanguage(merged.language);
   if (merged.theme === 'lightgray') merged.theme = 'light-gray';
   // Migrate legacy useCookies boolean → cookieMethod
   if (merged.useCookies !== undefined) {
@@ -1199,6 +1202,7 @@ eagle.onPluginCreate(async (plugin) => {
 
     await loadSettings();
     state.settings = settings;
+    applyLanguage();
     siteProfiles.load();
     updateLoadingProgress(20, 'Settings loaded');
 
@@ -2688,8 +2692,8 @@ function buildHistoryCardHtml(item) {
 
   // Hover overlay with action buttons on thumbnail
   const overlayHtml = '<div class="history-thumb-actions">' +
-    '<button class="history-redownload" onclick="event.stopPropagation(); redownloadFromHistory(\'' + escapedUrl + '\')" title="' + (item.failed ? 'Try again' : 'Download again') + '">&#8635;</button>' +
-    '<button class="history-delete-btn" onclick="event.stopPropagation(); deleteHistoryItem(' + item.id + ')" title="Delete">&times;</button>' +
+    '<button class="history-redownload" onclick="event.stopPropagation(); redownloadFromHistory(\'' + escapedUrl + '\')" title="' + escapeAttr(t(item.failed ? 'Try again' : 'Download again')) + '">&#8635;</button>' +
+    '<button class="history-delete-btn" onclick="event.stopPropagation(); deleteHistoryItem(' + item.id + ')" title="' + escapeAttr(t('Delete')) + '">&times;</button>' +
   '</div>';
 
   const checkboxHtml = historyBulkMode
@@ -2712,12 +2716,12 @@ function buildHistoryCardHtml(item) {
     const fixText = item.fixSuggestion || 'Try downloading again';
     const errorSection = '<div class="history-error-section">' +
       '<div class="history-error-header" onclick="event.stopPropagation(); this.parentElement.classList.toggle(\'expanded\')">' +
-        '<span class="history-error-label">Failed</span>' +
-        '<button class="history-copy-error" onclick="event.stopPropagation(); navigator.clipboard.writeText(\'' + escapeJsSingleQuotedString(errorText) + '\')">Copy</button>' +
+        '<span class="history-error-label">' + escapeHtml(t('Failed')) + '</span>' +
+        '<button class="history-copy-error" onclick="event.stopPropagation(); navigator.clipboard.writeText(\'' + escapeJsSingleQuotedString(errorText) + '\')">' + escapeHtml(t('Copy')) + '</button>' +
       '</div>' +
       '<div class="history-error-body">' +
-        '<div class="history-error">' + escapeHtml(errorText) + '</div>' +
-        '<div class="history-fix">' + escapeHtml(fixText) + cookieBtn + archiveBtn + '</div>' +
+        '<div class="history-error">' + escapeHtml(t(errorText)) + '</div>' +
+        '<div class="history-fix">' + escapeHtml(t(fixText)) + cookieBtn + archiveBtn + '</div>' +
       '</div>' +
     '</div>';
     return '<div class="history-item' + failedClass + '" data-url="' + attrUrl + '" data-id="' + attrId + '" onclick="' + escapeAttr(historyClick) + '">' +
@@ -2895,7 +2899,7 @@ function toggleHistoryBulkMode() {
 
 function updateHistoryBulkCount() {
   const el = document.getElementById('historyBulkCount');
-  if (el) el.textContent = historySelectedIds.size + ' selected';
+  if (el) el.textContent = t('{count} selected', { count: historySelectedIds.size });
 }
 
 function historyBulkDelete() {
@@ -3053,7 +3057,7 @@ function updateHistoryUI() {
 
   if (filtered.length === 0) {
     historyList.innerHTML = '<div class="history-empty">' +
-      (historySearchTerm || historyFilter !== 'all' ? 'No matching items' : 'No download history yet') +
+      escapeHtml(t(historySearchTerm || historyFilter !== 'all' ? 'No matching items' : 'No download history yet')) +
       '</div>';
     if (loadMore) loadMore.style.display = 'none';
     return;
@@ -3084,7 +3088,7 @@ function updateHistoryUI() {
       loadMore.style.display = rendered < totalGrouped ? '' : 'none';
       if (rendered < totalGrouped) {
         const btn = document.getElementById('loadMoreBtn');
-        if (btn) btn.textContent = 'Load More (' + (totalGrouped - rendered) + ' remaining)';
+        if (btn) btn.textContent = t('Load More ({count} remaining)', { count: totalGrouped - rendered });
       }
     }
   } else {
@@ -3095,7 +3099,7 @@ function updateHistoryUI() {
       loadMore.style.display = historyRenderCount < filtered.length ? '' : 'none';
       const remaining = filtered.length - historyRenderCount;
       const btn = document.getElementById('loadMoreBtn');
-      if (btn && remaining > 0) btn.textContent = 'Load More (' + remaining + ' remaining)';
+      if (btn && remaining > 0) btn.textContent = t('Load More ({count} remaining)', { count: remaining });
     }
   }
 
@@ -4118,7 +4122,7 @@ async function processClipboardBuffer() {
 
   clipboardProcessing = false;
   const active = getActiveDownloadCount();
-  updateIndicator(active > 0 ? `Downloading ${active}` : 'Ready', active > 0 ? 'info' : 'success');
+  updateIndicator(active > 0 ? t('Downloading {count}', { count: active }) : 'Ready', active > 0 ? 'info' : 'success');
 }
 
 function isVideoUrl(url) {
@@ -4580,7 +4584,7 @@ async function _doFetchThumbnailPreview(url, skipCookies = false) {
 function showDuplicateWarning(duplicate) {
   const warning = document.getElementById('duplicateWarning');
   if (warning) {
-    warning.textContent = `Duplicate possible${duplicate.name ? `: "${duplicate.name}"` : ''}`;
+    warning.textContent = t('Duplicate possible') + (duplicate.name ? `: "${duplicate.name}"` : '');
     warning.classList.add('show');
   }
 }
@@ -4595,6 +4599,18 @@ function hideDuplicateWarning() {
 // ============ EXPORT/IMPORT SETTINGS ============
 
 // Export/Import functions removed - not needed
+
+let localizeStaticUi;
+
+function t(message, values) {
+  return i18n.translate(settings.language, message, values);
+}
+
+function applyLanguage() {
+  if (!localizeStaticUi) localizeStaticUi = i18n.bindStaticUi(document);
+  localizeStaticUi(settings.language);
+  document.getElementById('languageSelect').value = settings.language;
+}
 
 function applySettings() {
   // eagle.log.info('Applying settings to UI: ' + JSON.stringify(settings, null, 2));
@@ -4657,7 +4673,7 @@ function applySettings() {
     smartSortToggle.checked = settings.smartSort === true;
     smartSortToggle.disabled = !hasKey;
     var gateDesc = document.getElementById('smartSortGateDesc');
-    if (gateDesc && !hasKey) gateDesc.textContent = 'Requires a Gemini API key — set one above.';
+    if (gateDesc && !hasKey) gateDesc.textContent = t('Requires a Gemini API key — set one above.');
   }
   var thresholdSelect = document.getElementById('smartSortThresholdSelect');
   if (thresholdSelect) thresholdSelect.value = String(settings.smartSortThreshold || 5);
@@ -4707,7 +4723,7 @@ function applySettings() {
   if (bitrateSlider) {
     bitrateSlider.value = settings.maxBitrateMbps || 0;
     const bitrateLabel = document.getElementById('bitrateValue');
-    if (bitrateLabel) bitrateLabel.textContent = settings.maxBitrateMbps ? settings.maxBitrateMbps + ' Mbps' : 'No limit';
+    if (bitrateLabel) bitrateLabel.textContent = settings.maxBitrateMbps ? settings.maxBitrateMbps + ' Mbps' : t('No limit');
   }
 
   // Apply always on top setting
@@ -4850,7 +4866,7 @@ function updateOptionsHint() {
   const hints = [];
   if (selectedFolder) hints.push(settings.lastFolderName);
   const tags = document.getElementById('tags').value.trim();
-  if (tags) hints.push(`${tags.split(',').length} tags`);
+  if (tags) hints.push(t('{count} tags', { count: tags.split(',').length }));
 
   const hint = document.getElementById('optionsHint');
   hint.textContent = hints.length > 0 ? hints.join(' • ') : '';
@@ -5034,9 +5050,9 @@ function renderFilteredFolders(searchTerm) {
       html += `<div class="folder-item" data-folder-id="${folder.id}" style="padding-left: ${12 + indent}px;">${escapeHtml(folder.name)}</div>`;
     });
   } else if (term) {
-    html = '<div class="folder-item no-results">No folders found</div>';
+    html = '<div class="folder-item no-results">' + escapeHtml(t('No folders found')) + '</div>';
   } else {
-    html += '<div class="folder-item no-results">No folders in library</div>';
+    html += '<div class="folder-item no-results">' + escapeHtml(t('No folders in library')) + '</div>';
   }
 
   folderList.innerHTML = html;
@@ -6442,6 +6458,24 @@ function wireWindowAndPanelListeners(safeAddListener) {
     saveSettings();
   });
 
+  safeAddListener('languageSelect', 'change', function() {
+    const previousLanguage = settings.language;
+    settings.language = i18n.normalizeLanguage(this.value);
+    if (!saveSettings(true)) {
+      settings.language = previousLanguage;
+      this.value = previousLanguage;
+      return;
+    }
+
+    applyLanguage();
+    updateQueueUI();
+    updateOptionsHint();
+    syncSmartSortGeminiGate();
+    updateGeminiModelDesc(settings.geminiModel);
+    renderSortRules();
+    if (!settings.maxBitrateMbps) document.getElementById('bitrateValue').textContent = t('No limit');
+  });
+
   safeAddListener('maxConcurrentSelect', 'change', function() {
     settings.maxConcurrentDownloads = parseInt(this.value, 10) || 3;
     saveSettings();
@@ -6450,7 +6484,7 @@ function wireWindowAndPanelListeners(safeAddListener) {
   safeAddListener('refreshFoldersBtn', 'click', async () => {
     showStatus('Refreshing folders...', 'info');
     await loadFolders();
-    showStatus('Loaded ' + folders.length + ' folders', 'success');
+    showStatus(t('Loaded {count} folders', { count: folders.length }), 'success');
   });
 
   safeAddListener('fetchThumbBtn', 'click', fetchThumbnailsForSelected);
@@ -6707,9 +6741,9 @@ function wireAutomationListeners(safeAddListener) {
     var gateDesc = document.getElementById('smartSortGateDesc');
     if (st) {
       st.disabled = !hasKey;
-      if (gateDesc) gateDesc.textContent = hasKey
+      if (gateDesc) gateDesc.textContent = t(hasKey
         ? 'Suggests and learns which folder to put each download in, based on channel, site, and content patterns'
-        : 'Requires a Gemini API key — set one above.';
+        : 'Requires a Gemini API key — set one above.');
     }
     saveSettings();
     renderGeminiKeyManager();
@@ -7030,7 +7064,7 @@ function wireDependencyAndQueueListeners(safeAddListener) {
     const val = parseInt(this.value, 10);
     settings.maxBitrateMbps = val;
     const label = document.getElementById('bitrateValue');
-    if (label) label.textContent = val === 0 ? 'No limit' : val + ' Mbps';
+    if (label) label.textContent = val === 0 ? t('No limit') : val + ' Mbps';
     saveSettings();
   });
 }
@@ -7215,7 +7249,7 @@ function wirePlaylistModalListeners() {
 
     const items = pendingPlaylistData.info.items;
     hidePlaylistModal();
-    showStatus(`Adding ${items.length} videos to queue...`, 'info');
+    showStatus(t('Adding {count} videos to queue...', { count: items.length }), 'info');
 
     const tags = document.getElementById('tags').value.trim();
     const tagArray = tags ? tags.split(',').map(t => t.trim()).filter(Boolean) : [];
@@ -7231,7 +7265,7 @@ function wirePlaylistModalListeners() {
     }
 
     clearFormAfterSubmit();
-    showStatus(`Added ${addedCount} videos to queue`, 'success');
+    showStatus(t('Added {count} videos to queue', { count: addedCount }), 'success');
   });
 
   document.getElementById('togglePreviewBtn')?.addEventListener('click', () => {
@@ -7241,10 +7275,10 @@ function wirePlaylistModalListeners() {
 
     if (list.classList.contains('show')) {
       list.classList.remove('show');
-      btn.textContent = 'Show';
+      btn.textContent = t('Show');
     } else {
       list.classList.add('show');
-      btn.textContent = 'Hide';
+      btn.textContent = t('Hide');
     }
   });
 
@@ -8050,14 +8084,14 @@ function showPlaylistModal(playlistInfo, originalUrl) {
     const more = document.createElement('div');
     more.className = 'playlist-preview-item';
     more.style.color = '#666';
-    more.textContent = `... and ${playlistInfo.items.length - 20} more`;
+    more.textContent = t('... and {count} more', { count: playlistInfo.items.length - 20 });
     previewList.appendChild(more);
   }
 
   // Reset preview state
   previewList.classList.remove('show');
   const toggleBtn = document.getElementById('togglePreviewBtn');
-  if (toggleBtn) toggleBtn.textContent = 'Show';
+  if (toggleBtn) toggleBtn.textContent = t('Show');
 
   // Show modal
   modal.classList.add('show');
@@ -8189,7 +8223,7 @@ async function handleSubmit(e) {
 function clearFormAfterSubmit() {
   document.getElementById('videoUrl').value = '';
   document.getElementById('videoName').value = '';
-  document.getElementById('videoName').placeholder = 'Leave empty to use video title';
+  document.getElementById('videoName').placeholder = t('Leave empty to use video title');
   document.getElementById('thumbnailPreview').classList.remove('show');
   document.getElementById('thumbnailPreview').innerHTML = '';
   document.getElementById('thumbnailPreview').dataset.title = '';
@@ -8204,7 +8238,7 @@ function addToQueue(videoUrl, videoName, folderIds, tags, annotation, thumbnailU
   const pending = state.downloadQueue.filter(i => i.status === 'pending' || i.status === 'downloading').length;
 
   if (pending >= maxQueue) {
-    showStatus(`Queue full (max ${maxQueue})`, 'error');
+    showStatus(t('Queue full (max {count})', { count: maxQueue }), 'error');
     return;
   }
 
@@ -8497,7 +8531,7 @@ async function processNextDownload() {
     const retryDelay = getNextPendingRetryDelayMs();
     if (retryDelay !== null) scheduleQueuePump(retryDelay);
     const currentActive = getActiveDownloadCount();
-    updateIndicator(currentActive > 0 ? `Downloading ${currentActive}` : 'Ready', currentActive > 0 ? 'info' : 'success');
+    updateIndicator(currentActive > 0 ? t('Downloading {count}', { count: currentActive }) : 'Ready', currentActive > 0 ? 'info' : 'success');
     return;
   }
 
@@ -8516,7 +8550,7 @@ async function processNextDownload() {
   nextItem.retryAfterMs = null;
   updateQueueUI();
   showStatus('Download started', 'info');
-  updateIndicator(`Downloading ${getActiveDownloadCount()}`, 'info');
+  updateIndicator(t('Downloading {count}', { count: getActiveDownloadCount() }), 'info');
 
   // Only notify with a real name, not placeholder text
   if (nextItem.displayName && nextItem.displayName !== 'Fetching...' && nextItem.displayName !== 'NA') {
@@ -8651,7 +8685,7 @@ async function processNextDownload() {
   updateQueueUI();
   updateWakeLock();
   const finalActive = getActiveDownloadCount();
-  updateIndicator(finalActive > 0 ? `Downloading ${finalActive}` : 'Ready', finalActive > 0 ? 'info' : 'success');
+  updateIndicator(finalActive > 0 ? t('Downloading {count}', { count: finalActive }) : 'Ready', finalActive > 0 ? 'info' : 'success');
 
   scheduleQueuePump(300);
 }
@@ -8685,7 +8719,6 @@ function updateQueueUI() {
     const statusClass = escapeAttr(item.status);
     const itemIdJs = escapeJsSingleQuotedString(item.id);
     const cookieDomainJs = escapeJsSingleQuotedString(item.cookieDomain || '');
-    const cookieDomainAttr = escapeAttr(item.cookieDomain || '');
     const needsYouTubeLogin = isYouTubeLoginFailure(item);
     const queueItemClasses = ['queue-item', statusClass];
     if (needsYouTubeLogin) queueItemClasses.push('youtube-login-required');
@@ -8709,13 +8742,14 @@ function updateQueueUI() {
       } else if (needsYouTubeLogin) {
         statusText = item.statusText || 'Sign in to YouTube, then click Done';
       } else if (item.cookieDomain) {
-        statusText = (item.error || 'Failed') + ' — try cookies';
+        statusText = t('{error} — try cookies', { error: t(item.error || 'Failed') });
       } else {
         statusText = item.error || 'Failed';
       }
     }
 
-    const displayName = item.displayName || item.name;
+    const name = item.displayName || item.name;
+    const displayName = item.autoName && name === 'Fetching...' ? t(name) : name;
     const shortName = displayName.length > 40 ? displayName.substring(0, 40) + '...' : displayName;
 
     // Get thumbnail URL (preview or custom thumbnail) - show for ALL states except error/cancelled
@@ -8724,24 +8758,24 @@ function updateQueueUI() {
     const itemNsfw = settings.nsfwBlur && isNsfwItem(item);
     const blurClass = itemNsfw ? ' nsfw-blur' : '';
     const blurClick = itemNsfw ? ` onclick="toggleNsfwReveal(this)"` : '';
-    const copyLinkButton = `<button class="queue-action copy-link" onclick="copyQueueUrl('${itemIdJs}')" title="Copy link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>`;
-    const retryButton = `<button class="queue-action retry" onclick="retryDownload('${itemIdJs}')" title="Retry">\u21bb</button>`;
-    const removeButton = `<button class="queue-action remove" onclick="removeFromQueue('${itemIdJs}')" title="Remove">\u2715</button>`;
+    const copyLinkButton = `<button class="queue-action copy-link" onclick="copyQueueUrl('${itemIdJs}')" title="${escapeAttr(t('Copy link'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>`;
+    const retryButton = `<button class="queue-action retry" onclick="retryDownload('${itemIdJs}')" title="${escapeAttr(t('Retry'))}">\u21bb</button>`;
+    const removeButton = `<button class="queue-action remove" onclick="removeFromQueue('${itemIdJs}')" title="${escapeAttr(t('Remove'))}">\u2715</button>`;
     let queueActionsHtml = '';
     if (item.captureInProgress) {
-      queueActionsHtml = `<button class="queue-action login-done-btn" onclick="confirmLoginCapture('${itemIdJs}')" title="Click after YouTube shows your signed-in account">Done</button>`;
+      queueActionsHtml = `<button class="queue-action login-done-btn" onclick="confirmLoginCapture('${itemIdJs}')" title="${escapeAttr(t('Click after YouTube shows your signed-in account'))}">${escapeHtml(t('Done'))}</button>`;
     } else if (item.status === 'downloading' || item.status === 'pending') {
-      queueActionsHtml = `<button class="queue-action cancel" onclick="cancelDownload('${itemIdJs}')" title="Cancel">\u2715</button>`;
+      queueActionsHtml = `<button class="queue-action cancel" onclick="cancelDownload('${itemIdJs}')" title="${escapeAttr(t('Cancel'))}">\u2715</button>`;
     } else if (item.status === 'interrupted') {
       queueActionsHtml = retryButton + removeButton;
     } else if (item.status === 'error' || item.status === 'cancelled') {
       if (needsYouTubeLogin) {
-        queueActionsHtml = `<button class="queue-action login-session-btn youtube-login-btn" onclick="startLoginCapture('${itemIdJs}')" title="Open YouTube login window">Sign in</button>` + copyLinkButton + retryButton + removeButton;
+        queueActionsHtml = `<button class="queue-action login-session-btn youtube-login-btn" onclick="startLoginCapture('${itemIdJs}')" title="${escapeAttr(t('Open YouTube login window'))}">${escapeHtml(t('Sign in'))}</button>` + copyLinkButton + retryButton + removeButton;
       } else {
-        queueActionsHtml = `${item.cookieDomain ? `<button class="queue-action add-cookies" onclick="addCookiesAndRetry('${itemIdJs}', '${cookieDomainJs}')" title="Add ${cookieDomainAttr} to cookies & retry">C</button>` : ''}<button class="queue-action login-session-btn" onclick="startLoginCapture('${itemIdJs}')" title="Open login browser for this site">L</button>` + copyLinkButton + retryButton + removeButton;
+        queueActionsHtml = `${item.cookieDomain ? `<button class="queue-action add-cookies" onclick="addCookiesAndRetry('${itemIdJs}', '${cookieDomainJs}')" title="${escapeAttr(t('Add {domain} to cookies & retry', { domain: item.cookieDomain }))}">C</button>` : ''}<button class="queue-action login-session-btn" onclick="startLoginCapture('${itemIdJs}')" title="${escapeAttr(t('Open login browser for this site'))}">L</button>` + copyLinkButton + retryButton + removeButton;
       }
     } else {
-      queueActionsHtml = `<button class="queue-action" onclick="removeFromQueue('${itemIdJs}')" title="Remove">\u2715</button>`;
+      queueActionsHtml = `<button class="queue-action" onclick="removeFromQueue('${itemIdJs}')" title="${escapeAttr(t('Remove'))}">\u2715</button>`;
     }
 
     html += `
@@ -8753,7 +8787,7 @@ function updateQueueUI() {
           <div class="queue-name${blurClass}">${escapeHtml(shortName)}${item.aiTitleCleaned || item.aiRenamed || item.aiTags || item.aiAnnotated ? '<span class="ai-badge" title="AI enhanced">AI</span>' : ''}</div>
           <div class="queue-status">
             <span class="queue-status-dot"></span>
-            <span class="queue-status-text">${escapeHtml(statusText)}</span>
+            <span class="queue-status-text">${escapeHtml(t(statusText))}</span>
           </div>
         </div>
         <div class="queue-progress">
@@ -9664,10 +9698,10 @@ function updateAiStatusDot(hasKey) {
   if (!dot) return;
   if (hasKey) {
     dot.classList.add('connected');
-    dot.title = 'Gemini API keys configured';
+    dot.title = t('Gemini API keys configured');
   } else {
     dot.classList.remove('connected');
-    dot.title = 'No Gemini API key configured';
+    dot.title = t('No Gemini API key configured');
   }
 }
 
@@ -9680,9 +9714,9 @@ function syncSmartSortGeminiGate() {
     if (!hasKey) st.checked = false;
   }
   if (gateDesc) {
-    gateDesc.textContent = hasKey
+    gateDesc.textContent = t(hasKey
       ? 'Suggests and learns which folder to put each download in, based on channel, site, and content patterns'
-      : 'Requires a Gemini API key — set one above.';
+      : 'Requires a Gemini API key — set one above.');
   }
   updateAiStatusDot(hasKey);
 }
@@ -9758,7 +9792,7 @@ function updateGeminiModelDesc(model) {
   if (!desc) return;
   var cfg = aiSort.getModelConfig ? aiSort.getModelConfig(model) : null;
   if (cfg && cfg.description) {
-    desc.textContent = cfg.description;
+    desc.textContent = t(cfg.description);
     return;
   }
   var descriptions = {
@@ -9768,7 +9802,7 @@ function updateGeminiModelDesc(model) {
     'gemini-3-flash-preview': 'Latest model — preview, may change',
     'gemini-2.5-pro': 'Highest quality, very limited free tier'
   };
-  desc.textContent = descriptions[model] || '';
+  desc.textContent = t(descriptions[model] || '');
 }
 
 function renderSortRules() {
@@ -9776,7 +9810,7 @@ function renderSortRules() {
   if (!container) return;
   var rules = smartSort.getRules ? smartSort.getRules() : [];
   if (!rules || rules.length === 0) {
-    container.innerHTML = '<div class="setting-description" style="font-style:italic">No rules yet — sort a few downloads consistently and rules will appear here.</div>';
+    container.innerHTML = '<div class="setting-description" style="font-style:italic">' + escapeHtml(t('No rules yet — sort a few downloads consistently and rules will appear here.')) + '</div>';
     return;
   }
   var html = '<div class="sort-rules-chips">';
@@ -9938,7 +9972,7 @@ function updateProgressOnly(itemId, progress) {
       progressFill.style.width = progress + '%';
     }
     if (statusText && item.status === 'downloading') {
-      statusText.textContent = progress > 0 ? progress + '%' : (item.statusText || 'Starting...');
+      statusText.textContent = progress > 0 ? progress + '%' : t(item.statusText || 'Starting...');
     }
     // Update speed badge in-place (avoids full re-render)
     if (item.status === 'downloading') {
@@ -9975,7 +10009,7 @@ function processNotificationQueue() {
 
   const n = pendingNotifications.shift();
   lastNotificationTime = now;
-  eagle.notification.show({ title: n.title, body: n.body, mute: false, duration: 3000 }).catch(() => {});
+  eagle.notification.show({ title: t(n.title), body: n.body, mute: false, duration: 3000 }).catch(() => {});
 
   if (pendingNotifications.length) setTimeout(processNotificationQueue, NOTIFICATION_DELAY);
 }
@@ -10014,15 +10048,15 @@ function showCancelConfirmDialog(item, itemId) {
   overlay.innerHTML = `
     <div class="modal-content cancel-confirm-modal">
       <div class="modal-header">
-        <h3>Cancel this download?</h3>
+        <h3>${escapeHtml(t('Cancel this download?'))}</h3>
       </div>
       <div class="modal-body">
         <p class="cancel-confirm-name">"${safeName}"</p>
-        <p class="cancel-confirm-sub">This will stop the download and delete any partial files.</p>
+        <p class="cancel-confirm-sub">${escapeHtml(t('This will stop the download and delete any partial files.'))}</p>
       </div>
       <div class="modal-actions">
-        <button type="button" class="modal-btn secondary" id="cancelConfirmKeep">Keep Downloading</button>
-        <button type="button" class="modal-btn warning" id="cancelConfirmStop">Cancel Download</button>
+        <button type="button" class="modal-btn secondary" id="cancelConfirmKeep">${escapeHtml(t('Keep Downloading'))}</button>
+        <button type="button" class="modal-btn warning" id="cancelConfirmStop">${escapeHtml(t('Cancel Download'))}</button>
       </div>
     </div>
   `;
@@ -10206,7 +10240,7 @@ function updateIndicator(message, type = 'success') {
   try {
     const el = document.getElementById('notifier');
     if (el) {
-      el.textContent = message;
+      el.textContent = t(message);
       el.className = `notifier ${type}`;
     }
   } catch (e) {
@@ -10271,7 +10305,7 @@ function showStatus(message, type = 'info') {
     if (!el) return;
 
     const safeType = normalizeStatusType(type);
-    const friendlyMessage = toFriendlyStatusMessage(message, safeType);
+    const friendlyMessage = t(toFriendlyStatusMessage(message, safeType));
     const maxLen = safeType === 'error' ? 210 : 170;
     const finalMessage = truncateStatusMessage(friendlyMessage, maxLen);
     if (!finalMessage) return;
@@ -10545,9 +10579,11 @@ function showConfirmation(title, message, detail, onConfirm) {
   const cancelBtn = document.getElementById('confirmationCancelBtn');
   const confirmBtn = document.getElementById('confirmationConfirmBtn');
 
-  titleEl.textContent = title;
-  messageEl.textContent = message;
-  detailEl.textContent = detail || '';
+  titleEl.textContent = t(title);
+  messageEl.textContent = t(message);
+  detailEl.textContent = t(detail || '');
+  cancelBtn.textContent = t('Cancel');
+  confirmBtn.textContent = t('Confirm');
   detailEl.style.display = detail ? 'block' : 'none';
 
   registerModalOpen('confirmation');
@@ -10575,13 +10611,13 @@ function showConfirmation(title, message, detail, onConfirm) {
 
 function showDuplicateConfirmation(duplicate) {
   return new Promise(resolve => {
-    const name = duplicate.name || 'Unknown';
+    const name = duplicate.name || t('Unknown');
     const source = duplicate.fromHistory ? 'download history' : 'Eagle library';
     let resolved = false;
 
     showConfirmation(
       'Duplicate Detected',
-      'This video already exists in your ' + source + ':',
+      t('This video already exists in your {source}:', { source: t(source) }),
       '"' + name + '"',
       () => { if (!resolved) { resolved = true; resolve(true); } }
     );
@@ -10589,21 +10625,21 @@ function showDuplicateConfirmation(duplicate) {
     // Override cancel to resolve false + customize button labels
     const cancelBtn = document.getElementById('confirmationCancelBtn');
     const confirmBtn = document.getElementById('confirmationConfirmBtn');
-    cancelBtn.textContent = 'Skip';
-    confirmBtn.textContent = 'Download Anyway';
+    cancelBtn.textContent = t('Skip');
+    confirmBtn.textContent = t('Download Anyway');
 
     const handleSkip = () => {
       if (!resolved) { resolved = true; resolve(false); }
       // Restore default labels for other confirmations
-      cancelBtn.textContent = 'Cancel';
-      confirmBtn.textContent = 'Confirm';
+      cancelBtn.textContent = t('Cancel');
+      confirmBtn.textContent = t('Confirm');
     };
     cancelBtn.addEventListener('click', handleSkip, { once: true });
 
     // Also restore labels on confirm path
     confirmBtn.addEventListener('click', () => {
-      cancelBtn.textContent = 'Cancel';
-      confirmBtn.textContent = 'Confirm';
+      cancelBtn.textContent = t('Cancel');
+      confirmBtn.textContent = t('Confirm');
     }, { once: true });
   });
 }

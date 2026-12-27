@@ -35,45 +35,45 @@
       <span class="title-text">Video Downloader <span class="dev-tag">dev</span></span>
     </div>
     <div class="title-bar-right">
-      <button class="title-bar-btn help-title-btn" id="topHelpBtn" title="Quick guide" aria-label="Open quick guide">
+      <button data-i18n="title aria-label" class="title-bar-btn help-title-btn" id="topHelpBtn" title="Quick guide" aria-label="Open quick guide">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="11" x2="12" y2="17"></line>
           <circle cx="12" cy="7" r="0.5" fill="currentColor"></circle>
         </svg>
       </button>
-      <button class="title-bar-btn" id="fetchThumbBtn" title="Fetch thumbnails for selected Eagle items" aria-label="Fetch thumbnails for selected items">
+      <button data-i18n="title aria-label" class="title-bar-btn" id="fetchThumbBtn" title="Fetch thumbnails for selected Eagle items" aria-label="Fetch thumbnails for selected items">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
           <circle cx="8.5" cy="8.5" r="1.5"></circle>
           <polyline points="21 15 16 10 5 21"></polyline>
         </svg>
       </button>
-      <button class="title-bar-btn bot-sync-btn" id="botSyncBtn" title="Bot Sync" aria-label="Sync from Discord/Telegram" style="display:none">
+      <button data-i18n="title" class="title-bar-btn bot-sync-btn" id="botSyncBtn" title="Bot Sync" aria-label="Sync from Discord/Telegram" style="display:none">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
         </svg>
         <span class="bot-sync-badge" id="botSyncBadge" style="display:none">0</span>
       </button>
-      <button class="title-bar-btn history-btn" id="historyBtn" title="Download History" aria-label="Open download history">
+      <button data-i18n="title aria-label" class="title-bar-btn history-btn" id="historyBtn" title="Download History" aria-label="Open download history">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="10"></circle>
           <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
       </button>
-      <button class="title-bar-btn settings-btn" id="settingsBtn" title="Settings" aria-label="Open settings">
+      <button data-i18n="title aria-label" class="title-bar-btn settings-btn" id="settingsBtn" title="Settings" aria-label="Open settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
-        <span class="settings-tooltip" id="settingsTooltip">Window too narrow for settings</span>
+        <span data-i18n="text" class="settings-tooltip" id="settingsTooltip">Window too narrow for settings</span>
       </button>
-      <button class="window-control minimize" id="minimizeBtn" title="Minimize" aria-label="Minimize window">
+      <button data-i18n="title aria-label" class="window-control minimize" id="minimizeBtn" title="Minimize" aria-label="Minimize window">
         <svg viewBox="0 0 12 12">
           <line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.5"/>
         </svg>
       </button>
-      <button class="window-control close" id="closeBtn" title="Close" aria-label="Close window">
+      <button data-i18n="title aria-label" class="window-control close" id="closeBtn" title="Close" aria-label="Close window">
         <svg viewBox="0 0 12 12">
           <line x1="3" y1="3" x2="9" y2="9" stroke="currentColor" stroke-width="1.5"/>
           <line x1="9" y1="3" x2="3" y2="9" stroke="currentColor" stroke-width="1.5"/>
@@ -85,10 +85,10 @@
   <div class="container">
 
     <div class="yt-dlp-warning" id="ytDlpWarning">
-      <span class="warning-text">⚠️ yt-dlp not detected.</span>
-      <button type="button" class="warning-btn" id="autoInstallBtn">Auto-Install</button>
-      <span class="warning-divider">or</span>
-      <a href="#" id="ytDlpLink">Manual Setup</a>
+      <span data-i18n="text" class="warning-text">⚠️ yt-dlp not detected.</span>
+      <button data-i18n="text" type="button" class="warning-btn" id="autoInstallBtn">Auto-Install</button>
+      <span data-i18n="text" class="warning-divider">or</span>
+      <a data-i18n="text" href="#" id="ytDlpLink">Manual Setup</a>
     </div>
 
     <form id="downloadForm">
@@ -104,18 +104,18 @@
             </svg>
           </div>
           <div class="auto-mode-text">
-            <span class="auto-mode-title">Auto-Download Active</span>
-            <span class="auto-mode-desc">Paste a URL anywhere to download automatically</span>
+            <span data-i18n="text" class="auto-mode-title">Auto-Download Active</span>
+            <span data-i18n="text" class="auto-mode-desc">Paste a URL anywhere to download automatically</span>
           </div>
           <div class="auto-mode-controls">
             <div class="auto-mode-format" id="autoModeFormat">
-              <button type="button" class="auto-format-btn active" data-format="mp4" title="Video" aria-label="Auto mode MP4 format">
+              <button data-i18n="title aria-label" type="button" class="auto-format-btn active" data-format="mp4" title="Video" aria-label="Auto mode MP4 format">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polygon points="23 7 16 12 23 17 23 7"></polygon>
                   <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
                 </svg>
               </button>
-              <button type="button" class="auto-format-btn" data-format="mp3" title="Audio" aria-label="Auto mode MP3 format">
+              <button data-i18n="title aria-label" type="button" class="auto-format-btn" data-format="mp3" title="Audio" aria-label="Auto mode MP3 format">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M9 18V5l12-2v13"></path>
                   <circle cx="6" cy="18" r="3"></circle>
@@ -123,7 +123,7 @@
                 </svg>
               </button>
             </div>
-            <label class="auto-mode-toggle" title="Toggle auto-download">
+            <label data-i18n="title" class="auto-mode-toggle" title="Toggle auto-download">
               <input type="checkbox" id="autoModeSwitch" checked>
               <span class="auto-toggle-slider"></span>
             </label>
@@ -132,16 +132,16 @@
 
         <div class="url-row">
           <div class="url-input-wrapper">
-            <input type="url" id="videoUrl" placeholder="Paste video URL here..." required autocomplete="off" aria-label="Video URL">
+            <input data-i18n="placeholder aria-label" type="url" id="videoUrl" placeholder="Paste video URL here..." required autocomplete="off" aria-label="Video URL">
             <div class="url-validation" id="urlValidation"></div>
           </div>
-          <button type="button" class="icon-btn paste-btn" id="pasteBtn" title="Paste from clipboard" aria-label="Paste URL from clipboard">
+          <button data-i18n="title aria-label" type="button" class="icon-btn paste-btn" id="pasteBtn" title="Paste from clipboard" aria-label="Paste URL from clipboard">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
               <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
             </svg>
           </button>
-          <button type="submit" class="download-btn" id="downloadBtn" title="Download" aria-label="Add URL to download queue" disabled>
+          <button data-i18n="title aria-label" type="submit" class="download-btn" id="downloadBtn" title="Download" aria-label="Add URL to download queue" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
@@ -158,19 +158,19 @@
 
         <!-- Format & Quality Row -->
         <div class="options-row">
-          <button type="button" class="auto-mode-btn" id="autoModeBtn" title="Toggle auto-download mode" aria-label="Toggle auto-download mode">
+          <button data-i18n="title aria-label" type="button" class="auto-mode-btn" id="autoModeBtn" title="Toggle auto-download mode" aria-label="Toggle auto-download mode">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
             </svg>
           </button>
           <div class="format-toggle">
-            <button type="button" class="format-option active" data-format="mp4" title="MP4 Video" aria-label="MP4 video format">
+            <button data-i18n="title aria-label" type="button" class="format-option active" data-format="mp4" title="MP4 Video" aria-label="MP4 video format">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polygon points="23 7 16 12 23 17 23 7"></polygon>
                 <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
               </svg>
             </button>
-            <button type="button" class="format-option" data-format="mp3" title="MP3 Audio" aria-label="MP3 audio format">
+            <button data-i18n="title aria-label" type="button" class="format-option" data-format="mp3" title="MP3 Audio" aria-label="MP3 audio format">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M9 18V5l12-2v13"></path>
                 <circle cx="6" cy="18" r="3"></circle>
@@ -189,14 +189,14 @@
               </svg>
             </label>
             <select id="qualitySelect" class="quality-select">
-              <option value="best">Best Available</option>
+              <option data-i18n="text" value="best">Best Available</option>
               <option value="2160p">4K (2160p)</option>
               <option value="1440p">QHD (1440p)</option>
               <option value="1080p">Full HD (1080p)</option>
               <option value="720p">HD (720p)</option>
               <option value="480p">SD (480p)</option>
-              <option value="360p">Low (360p)</option>
-              <option value="worst">Worst (Smallest)</option>
+              <option data-i18n="text" value="360p">Low (360p)</option>
+              <option data-i18n="text" value="worst">Worst (Smallest)</option>
             </select>
           </div>
         </div>
@@ -207,30 +207,30 @@
         <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 12 15 18 9"></polyline>
         </svg>
-        <span>More Options</span>
+        <span data-i18n="text">More Options</span>
         <span class="options-hint" id="optionsHint"></span>
       </button>
 
       <div class="more-options" id="moreOptions" hidden>
         <div class="options-grid">
           <div class="form-group">
-            <label>
+            <label data-i18n="text">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                 <polyline points="14 2 14 8 20 8"></polyline>
               </svg>
               Custom Name
             </label>
-            <input type="text" id="videoName" placeholder="Leave empty to use video title" autocomplete="off">
+            <input data-i18n="placeholder" type="text" id="videoName" placeholder="Leave empty to use video title" autocomplete="off">
           </div>
 
           <div class="form-group">
-            <label>
+            <label data-i18n="text">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
               </svg>
               Folder
-              <button type="button" class="refresh-folders-btn" id="refreshFoldersBtn" title="Refresh folders" aria-label="Refresh folders">
+              <button data-i18n="title aria-label" type="button" class="refresh-folders-btn" id="refreshFoldersBtn" title="Refresh folders" aria-label="Refresh folders">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
                   <path d="M21 3v5h-5"></path>
@@ -241,12 +241,12 @@
             </label>
             <div class="folder-selector">
               <div class="folder-display">
-                <input type="text" id="folderDisplay" placeholder="No folder selected" readonly>
-                <button type="button" class="clear-btn" id="clearFolder" title="Clear" aria-label="Clear selected folder">×</button>
+                <input data-i18n="placeholder" type="text" id="folderDisplay" placeholder="No folder selected" readonly>
+                <button data-i18n="title aria-label" type="button" class="clear-btn" id="clearFolder" title="Clear" aria-label="Clear selected folder">×</button>
               </div>
               <div class="folder-dropdown" id="folderDropdown">
                 <div class="folder-search">
-                  <input type="text" id="folderSearch" placeholder="Search folders..." autocomplete="off">
+                  <input data-i18n="placeholder" type="text" id="folderSearch" placeholder="Search folders..." autocomplete="off">
                 </div>
                 <div class="folder-list" id="folderList"></div>
               </div>
@@ -254,14 +254,14 @@
           </div>
 
           <div class="form-group">
-            <label>
+            <label data-i18n="text">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
                 <line x1="7" y1="7" x2="7.01" y2="7"></line>
               </svg>
               Tags
             </label>
-            <input type="text" id="tags" placeholder="design, tutorial, reference" autocomplete="off">
+            <input data-i18n="placeholder" type="text" id="tags" placeholder="design, tutorial, reference" autocomplete="off">
           </div>
 
         </div>
@@ -277,10 +277,10 @@
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
-          <span class="queue-title-text">Downloads</span>
+          <span data-i18n="text" class="queue-title-text">Downloads</span>
           <span class="queue-count" id="queueCount">0</span>
         </div>
-        <button type="button" class="reencode-btn" id="reencodeBtn" title="Compress large videos">
+        <button data-i18n="title" type="button" class="reencode-btn" id="reencodeBtn" title="Compress large videos">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
             <polyline points="16 16 12 12 8 16"></polyline>
             <line x1="12" y1="12" x2="12" y2="21"></line>
@@ -288,14 +288,14 @@
           </svg>
           <span class="reencode-badge" id="reencodeBadge"></span>
         </button>
-        <button type="button" class="smart-sort-history-btn" id="smartSortHistoryBtn" title="Smart Sort history" aria-label="Smart Sort history">
+        <button data-i18n="title aria-label" type="button" class="smart-sort-history-btn" id="smartSortHistoryBtn" title="Smart Sort history" aria-label="Smart Sort history">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
             <path d="M3 6.75A2.75 2.75 0 0 1 5.75 4h4.35c.74 0 1.45.3 1.97.82l1.11 1.11c.25.25.6.39.95.39h4.12A2.75 2.75 0 0 1 21 9.07v8.18A2.75 2.75 0 0 1 18.25 20H5.75A2.75 2.75 0 0 1 3 17.25V6.75z"></path>
             <path d="M8 13h8M8 16h5"></path>
           </svg>
           <span class="smart-sort-history-badge" id="smartSortHistoryBadge"></span>
         </button>
-        <button type="button" class="clear-completed-btn" id="clearCompletedBtn">Clear Done</button>
+        <button data-i18n="text" type="button" class="clear-completed-btn" id="clearCompletedBtn">Clear Done</button>
       </div>
       <div class="queue-list" id="queueList"></div>
       <div class="queue-empty-branding" id="queueEmptyBranding">
@@ -315,9 +315,9 @@
   <div class="history-modal-overlay" id="historyModal">
     <div class="history-modal">
       <div class="history-modal-header">
-        <h2>Download History</h2>
+        <h2 data-i18n="text">Download History</h2>
         <div class="history-actions">
-          <button class="icon-btn" id="historyBulkToggle" title="Select mode" aria-label="Toggle bulk select">
+          <button data-i18n="title aria-label" class="icon-btn" id="historyBulkToggle" title="Select mode" aria-label="Toggle bulk select">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
               <rect x="3" y="3" width="7" height="7" rx="1"></rect>
               <rect x="14" y="3" width="7" height="7" rx="1"></rect>
@@ -325,74 +325,74 @@
               <path d="M17 14l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"></path>
             </svg>
           </button>
-          <button class="icon-btn" id="historyExportBtn" title="Export history" aria-label="Export history">
+          <button data-i18n="title aria-label" class="icon-btn" id="historyExportBtn" title="Export history" aria-label="Export history">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
               <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
           </button>
-          <button class="icon-btn" id="checkSourcesBtn" title="Check source availability" aria-label="Check source health">
+          <button data-i18n="title aria-label" class="icon-btn" id="checkSourcesBtn" title="Check source availability" aria-label="Check source health">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
               <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
             </svg>
           </button>
-          <button class="icon-btn" id="clearHistoryBtn" title="Clear History" aria-label="Clear download history">
+          <button data-i18n="title aria-label" class="icon-btn" id="clearHistoryBtn" title="Clear History" aria-label="Clear download history">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="3 6 5 6 21 6"></polyline>
               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
             </svg>
           </button>
-          <button class="close-btn" id="closeHistoryBtn" aria-label="Close history">×</button>
+          <button data-i18n="aria-label" class="close-btn" id="closeHistoryBtn" aria-label="Close history">×</button>
         </div>
       </div>
       <div class="history-summary-bar" id="historySummaryBar"></div>
       <div class="history-toolbar">
-        <input type="text" id="historySearchInput" class="history-search" placeholder="Search history..." autocomplete="off">
+        <input data-i18n="placeholder" type="text" id="historySearchInput" class="history-search" placeholder="Search history..." autocomplete="off">
         <div class="history-toolbar-row">
           <div class="history-filters">
-            <button class="history-filter-btn active" data-filter="all">All</button>
-            <button class="history-filter-btn" data-filter="success">Success</button>
-            <button class="history-filter-btn" data-filter="failed">Failed</button>
-            <button class="history-filter-btn" data-filter="dead">Gone</button>
+            <button data-i18n="text" class="history-filter-btn active" data-filter="all">All</button>
+            <button data-i18n="text" class="history-filter-btn" data-filter="success">Success</button>
+            <button data-i18n="text" class="history-filter-btn" data-filter="failed">Failed</button>
+            <button data-i18n="text" class="history-filter-btn" data-filter="dead">Gone</button>
           </div>
           <div class="history-toolbar-controls">
             <div class="history-view-toggle">
-              <button class="history-view-btn active" data-view="grid" title="Grid view">
+              <button data-i18n="title" class="history-view-btn active" data-view="grid" title="Grid view">
                 <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"></rect><rect x="9" y="1" width="6" height="6" rx="1"></rect><rect x="1" y="9" width="6" height="6" rx="1"></rect><rect x="9" y="9" width="6" height="6" rx="1"></rect></svg>
               </button>
-              <button class="history-view-btn" data-view="list" title="List view">
+              <button data-i18n="title" class="history-view-btn" data-view="list" title="List view">
                 <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><rect x="1" y="1" width="14" height="3" rx="1"></rect><rect x="1" y="6.5" width="14" height="3" rx="1"></rect><rect x="1" y="12" width="14" height="3" rx="1"></rect></svg>
               </button>
             </div>
             <select id="historyGroupSelect" class="history-sort-select">
-              <option value="none">No Grouping</option>
-              <option value="site">By Site</option>
-              <option value="folder">By Folder</option>
-              <option value="month">By Month</option>
-              <option value="session">By Session</option>
-              <option value="batch">By Batch</option>
+              <option data-i18n="text" value="none">No Grouping</option>
+              <option data-i18n="text" value="site">By Site</option>
+              <option data-i18n="text" value="folder">By Folder</option>
+              <option data-i18n="text" value="month">By Month</option>
+              <option data-i18n="text" value="session">By Session</option>
+              <option data-i18n="text" value="batch">By Batch</option>
             </select>
             <select id="historySortSelect" class="history-sort-select">
-              <option value="newest">Newest</option>
-              <option value="oldest">Oldest</option>
-              <option value="largest">Largest</option>
-              <option value="smallest">Smallest</option>
-              <option value="site">By Site</option>
-              <option value="name">By Name</option>
+              <option data-i18n="text" value="newest">Newest</option>
+              <option data-i18n="text" value="oldest">Oldest</option>
+              <option data-i18n="text" value="largest">Largest</option>
+              <option data-i18n="text" value="smallest">Smallest</option>
+              <option data-i18n="text" value="site">By Site</option>
+              <option data-i18n="text" value="name">By Name</option>
             </select>
           </div>
         </div>
       </div>
       <div class="history-bulk-bar" id="historyBulkBar" style="display:none">
-        <label class="history-select-all-label">
+        <label data-i18n="text" class="history-select-all-label">
           <input type="checkbox" id="historySelectAll"> All
         </label>
         <span class="history-bulk-count" id="historyBulkCount">0 selected</span>
         <span style="flex:1"></span>
-        <button class="action-btn small" id="historyBulkRedownload">Re-download</button>
-        <button class="action-btn small" id="historyBulkExport">Export</button>
-        <button class="action-btn small warning" id="historyBulkDelete">Delete</button>
+        <button data-i18n="text" class="action-btn small" id="historyBulkRedownload">Re-download</button>
+        <button data-i18n="text" class="action-btn small" id="historyBulkExport">Export</button>
+        <button data-i18n="text" class="action-btn small warning" id="historyBulkDelete">Delete</button>
       </div>
       <div class="history-source-progress" id="historySourceProgress" style="display:none">
         <div class="history-source-progress-fill" id="historySourceProgressBar"></div>
@@ -406,7 +406,7 @@
       </div>
       <div class="history-undo-toast" id="historyUndoToast" style="display:none">
         <span id="historyUndoText"></span>
-        <button class="history-undo-btn" id="historyUndoBtn">Undo</button>
+        <button data-i18n="text" class="history-undo-btn" id="historyUndoBtn">Undo</button>
       </div>
       <div class="history-footer-branding">
         <span class="branding-line"></span>
@@ -423,15 +423,15 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M3 6.75A2.75 2.75 0 0 1 5.75 4h4.35c.74 0 1.45.3 1.97.82l1.11 1.11c.25.25.6.39.95.39h4.12A2.75 2.75 0 0 1 21 9.07v8.18A2.75 2.75 0 0 1 18.25 20H5.75A2.75 2.75 0 0 1 3 17.25V6.75z"></path>
         </svg>
-        <h3>Smart Sort History</h3>
-        <button type="button" class="smart-sort-review-close" id="smartSortHistoryCloseBtn" aria-label="Close">&times;</button>
+        <h3 data-i18n="text">Smart Sort History</h3>
+        <button data-i18n="aria-label" type="button" class="smart-sort-review-close" id="smartSortHistoryCloseBtn" aria-label="Close">&times;</button>
       </div>
       <div class="smart-sort-history-toolbar">
-        <button type="button" class="smart-sort-range-btn" data-range="day">Day</button>
-        <button type="button" class="smart-sort-range-btn" data-range="week">Week</button>
-        <button type="button" class="smart-sort-range-btn active" data-range="month">Month</button>
-        <button type="button" class="smart-sort-range-btn" data-range="year">Year</button>
-        <button type="button" class="smart-sort-range-btn" data-range="all">All</button>
+        <button data-i18n="text" type="button" class="smart-sort-range-btn" data-range="day">Day</button>
+        <button data-i18n="text" type="button" class="smart-sort-range-btn" data-range="week">Week</button>
+        <button data-i18n="text" type="button" class="smart-sort-range-btn active" data-range="month">Month</button>
+        <button data-i18n="text" type="button" class="smart-sort-range-btn" data-range="year">Year</button>
+        <button data-i18n="text" type="button" class="smart-sort-range-btn" data-range="all">All</button>
       </div>
       <div class="modal-body smart-sort-history-body">
         <div class="smart-sort-history-summary" id="smartSortHistorySummary"></div>
@@ -443,7 +443,7 @@
   <!-- Settings Panel -->
   <div class="settings-panel" id="settingsPanel">
     <div class="settings-header">
-      <h2>Settings</h2>
+      <h2 data-i18n="text">Settings</h2>
       <div class="settings-header-actions">
         <button class="icon-btn help-btn" id="helpBtn" title="How to use" aria-label="Open help">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -458,14 +458,14 @@
 
     <!-- Settings Tabs -->
     <div class="settings-tabs">
-      <button class="settings-tab active" data-tab="general">
+      <button data-i18n="text" class="settings-tab active" data-tab="general">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M12 1v6m0 6v6m-5-7H1m6 0h6m6 0h6M7.05 7.05L1.99 1.99m5.06 5.06l4.95 4.95m4.95-4.95l5.06-5.06m-5.06 5.06l-4.95 4.95M7.05 16.95l-5.06 5.06m5.06-5.06l4.95-4.95m4.95 4.95l5.06 5.06m-5.06-5.06l-4.95-4.95"></path>
         </svg>
         General
       </button>
-      <button class="settings-tab" data-tab="smart">
+      <button data-i18n="text" class="settings-tab" data-tab="smart">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
           <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
@@ -481,27 +481,27 @@
         </svg>
         AI
       </button>
-      <button class="settings-tab" data-tab="advanced">
+      <button data-i18n="text" class="settings-tab" data-tab="advanced">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
         </svg>
         Advanced
       </button>
-      <button class="settings-tab" data-tab="botsync" hidden>
+      <button data-i18n="text" class="settings-tab" data-tab="botsync" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
         </svg>
         Bot Sync
       </button>
-      <button class="settings-tab" data-tab="developer">
+      <button data-i18n="text" class="settings-tab" data-tab="developer">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="16 18 22 12 16 6"></polyline>
           <polyline points="8 6 2 12 8 18"></polyline>
         </svg>
         Developer
       </button>
-      <button class="settings-tab" data-tab="feedback">
+      <button data-i18n="text" class="settings-tab" data-tab="feedback">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
         </svg>
@@ -512,12 +512,21 @@
     <div class="settings-content">
       <!-- GENERAL TAB -->
       <div class="settings-tab-pane active" data-pane="general">
+        <div class="setting-item">
+          <div class="setting-info">
+            <label data-i18n="text" class="setting-label" for="languageSelect">Language</label>
+          </div>
+          <select id="languageSelect" class="setting-select">
+            <option value="en" lang="en">English</option>
+            <option value="zh-CN" lang="zh-CN">简体中文</option>
+          </select>
+        </div>
         <div class="setting-item setting-item-theme">
           <div class="setting-info">
-            <div class="setting-label">Theme</div>
+            <div data-i18n="text" class="setting-label">Theme</div>
           </div>
           <div class="theme-selector">
-            <button class="theme-btn active" data-theme="auto" title="Auto (Match Eagle)">
+            <button data-i18n="title" class="theme-btn active" data-theme="auto" title="Auto (Match Eagle)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="5"/>
                 <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
@@ -525,42 +534,42 @@
                 <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
                 <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
               </svg>
-              <span>Auto</span>
+              <span data-i18n="text">Auto</span>
             </button>
-            <button class="theme-btn" data-theme="dark" title="Dark">
-              <span class="theme-preview theme-preview-dark"></span><span>Dark</span>
+            <button data-i18n="title" class="theme-btn" data-theme="dark" title="Dark">
+              <span class="theme-preview theme-preview-dark"></span><span data-i18n="text">Dark</span>
             </button>
-            <button class="theme-btn" data-theme="gray" title="Gray">
-              <span class="theme-preview theme-preview-gray"></span><span>Gray</span>
+            <button data-i18n="title" class="theme-btn" data-theme="gray" title="Gray">
+              <span class="theme-preview theme-preview-gray"></span><span data-i18n="text">Gray</span>
             </button>
-            <button class="theme-btn" data-theme="light-gray" title="Light Gray">
-              <span class="theme-preview theme-preview-light-gray"></span><span>Lt Gray</span>
+            <button data-i18n="title" class="theme-btn" data-theme="light-gray" title="Light Gray">
+              <span class="theme-preview theme-preview-light-gray"></span><span data-i18n="text">Lt Gray</span>
             </button>
-            <button class="theme-btn" data-theme="light" title="Light">
-              <span class="theme-preview theme-preview-light"></span><span>Light</span>
+            <button data-i18n="title" class="theme-btn" data-theme="light" title="Light">
+              <span class="theme-preview theme-preview-light"></span><span data-i18n="text">Light</span>
             </button>
-            <button class="theme-btn" data-theme="blue" title="Blue">
-              <span class="theme-preview theme-preview-blue"></span><span>Blue</span>
+            <button data-i18n="title" class="theme-btn" data-theme="blue" title="Blue">
+              <span class="theme-preview theme-preview-blue"></span><span data-i18n="text">Blue</span>
             </button>
-            <button class="theme-btn" data-theme="purple" title="Purple">
-              <span class="theme-preview theme-preview-purple"></span><span>Purple</span>
+            <button data-i18n="title" class="theme-btn" data-theme="purple" title="Purple">
+              <span class="theme-preview theme-preview-purple"></span><span data-i18n="text">Purple</span>
             </button>
-            <button class="theme-btn" data-theme="green" title="Green">
-              <span class="theme-preview theme-preview-green"></span><span>Green</span>
+            <button data-i18n="title" class="theme-btn" data-theme="green" title="Green">
+              <span class="theme-preview theme-preview-green"></span><span data-i18n="text">Green</span>
             </button>
-            <button class="theme-btn" data-theme="rose" title="Rose">
-              <span class="theme-preview theme-preview-rose"></span><span>Rose</span>
+            <button data-i18n="title" class="theme-btn" data-theme="rose" title="Rose">
+              <span class="theme-preview theme-preview-rose"></span><span data-i18n="text">Rose</span>
             </button>
-            <button class="theme-btn" data-theme="amber" title="Amber">
-              <span class="theme-preview theme-preview-amber"></span><span>Amber</span>
+            <button data-i18n="title" class="theme-btn" data-theme="amber" title="Amber">
+              <span class="theme-preview theme-preview-amber"></span><span data-i18n="text">Amber</span>
             </button>
           </div>
         </div>
 
         <div class="setting-item">
           <div class="setting-info">
-            <div class="setting-label">Always on Top</div>
-            <div class="setting-description">Keep window above other apps</div>
+            <div data-i18n="text" class="setting-label">Always on Top</div>
+            <div data-i18n="text" class="setting-description">Keep window above other apps</div>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" id="alwaysOnTopToggle">
@@ -570,8 +579,8 @@
 
         <div class="setting-item">
           <div class="setting-info">
-            <div class="setting-label">Notifications</div>
-            <div class="setting-description">Show a system notification when each download completes or fails</div>
+            <div data-i18n="text" class="setting-label">Notifications</div>
+            <div data-i18n="text" class="setting-description">Show a system notification when each download completes or fails</div>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" id="notificationsToggle" checked>
@@ -581,8 +590,8 @@
 
         <div class="setting-item">
           <div class="setting-info">
-            <div class="setting-label">Concurrent Downloads</div>
-            <div class="setting-description">How many videos download at the same time. Higher values are faster but use more bandwidth</div>
+            <div data-i18n="text" class="setting-label">Concurrent Downloads</div>
+            <div data-i18n="text" class="setting-description">How many videos download at the same time. Higher values are faster but use more bandwidth</div>
           </div>
           <select id="maxConcurrentSelect" class="setting-select">
             <option value="1">1</option>
@@ -599,8 +608,8 @@
       <div class="settings-tab-pane" data-pane="smart">
         <div class="setting-item">
           <div class="setting-info">
-            <div class="setting-label">Clipboard Listener</div>
-            <div class="setting-description">Watches your clipboard and auto-pastes video URLs when you copy them</div>
+            <div data-i18n="text" class="setting-label">Clipboard Listener</div>
+            <div data-i18n="text" class="setting-description">Watches your clipboard and auto-pastes video URLs when you copy them</div>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" id="clipboardListenerToggle" checked>
@@ -610,8 +619,8 @@
 
         <div class="setting-item">
           <div class="setting-info">
-            <div class="setting-label">Auto-Download</div>
-            <div class="setting-description">Skip confirmation and instantly queue URLs from clipboard. Requires Clipboard Listener</div>
+            <div data-i18n="text" class="setting-label">Auto-Download</div>
+            <div data-i18n="text" class="setting-description">Skip confirmation and instantly queue URLs from clipboard. Requires Clipboard Listener</div>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" id="autoDownloadToggle">
@@ -621,8 +630,8 @@
 
         <div class="setting-item">
           <div class="setting-info">
-            <div class="setting-label">Sensitive Content Filter</div>
-            <div class="setting-description">Blurs thumbnails and titles for flagged content. Click any item to reveal</div>
+            <div data-i18n="text" class="setting-label">Sensitive Content Filter</div>
+            <div data-i18n="text" class="setting-description">Blurs thumbnails and titles for flagged content. Click any item to reveal</div>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" id="nsfwBlurToggle">
@@ -631,11 +640,11 @@
         </div>
 
         <div class="settings-section">
-          <div class="settings-section-title">Post-processing</div>
+          <div data-i18n="text" class="settings-section-title">Post-processing</div>
           <div class="setting-item">
             <div class="setting-info">
               <div class="setting-label">SponsorBlock</div>
-              <div class="setting-description">Automatically cuts out sponsor, intro, and self-promotion segments from YouTube videos. Requires FFmpeg</div>
+              <div data-i18n="text" class="setting-description">Automatically cuts out sponsor, intro, and self-promotion segments from YouTube videos. Requires FFmpeg</div>
             </div>
             <label class="toggle-switch">
               <input type="checkbox" id="sponsorBlockToggle">
@@ -645,8 +654,8 @@
 
           <div class="setting-item">
             <div class="setting-info">
-              <div class="setting-label">Download Subtitles</div>
-              <div class="setting-description">Downloads English subtitles and saves them with the video file</div>
+              <div data-i18n="text" class="setting-label">Download Subtitles</div>
+              <div data-i18n="text" class="setting-description">Downloads English subtitles and saves them with the video file</div>
             </div>
             <label class="toggle-switch">
               <input type="checkbox" id="subtitleToggle">
@@ -667,24 +676,24 @@
           </div>
           <div class="setting-item" id="geminiKeySection">
             <div class="setting-info">
-              <div class="setting-label">API Keys</div>
-              <div class="setting-description">Add one or more keys from <a href="https://aistudio.google.com/apikey" target="_blank" class="inline-link">aistudio.google.com/apikey</a>. The app switches keys when one hits quota.</div>
+              <div data-i18n="text" class="setting-label">API Keys</div>
+              <div data-i18n="text" class="setting-description">Add one or more keys from <a href="https://aistudio.google.com/apikey" target="_blank" class="inline-link">aistudio.google.com/apikey</a>. The app switches keys when one hits quota.</div>
             </div>
             <div class="gemini-key-manager">
               <div class="gemini-key-add-row">
-                <input type="password" id="geminiApiKeyInput" class="setting-input" placeholder="Paste key or keys" autocomplete="off">
-                <button class="setting-action-btn" id="addGeminiKeyBtn">Add</button>
-                <button class="setting-action-btn" id="testApiBtn">Test</button>
+                <input data-i18n="placeholder" type="password" id="geminiApiKeyInput" class="setting-input" placeholder="Paste key or keys" autocomplete="off">
+                <button data-i18n="text" class="setting-action-btn" id="addGeminiKeyBtn">Add</button>
+                <button data-i18n="text" class="setting-action-btn" id="testApiBtn">Test</button>
               </div>
               <div class="gemini-key-counter" id="geminiKeyCounter">0 keys</div>
               <div class="gemini-key-list" id="geminiKeyList"></div>
-              <button class="gemini-key-reset" id="resetGeminiKeyLimitsBtn" type="button">Reset key limits</button>
+              <button data-i18n="text" class="gemini-key-reset" id="resetGeminiKeyLimitsBtn" type="button">Reset key limits</button>
               <span class="test-status-pill" id="testApiStatus" style="display:none"></span>
             </div>
           </div>
           <div class="setting-item">
             <div class="setting-info">
-              <div class="setting-label">Model</div>
+              <div data-i18n="text" class="setting-label">Model</div>
             <div class="setting-description" id="geminiModelDesc">Cheapest 2.5 model for high-volume sorting and metadata cleanup</div>
           </div>
           <select id="geminiModelSelect" class="setting-input" style="width:200px">
@@ -695,19 +704,19 @@
           </div>
           <div class="setting-item">
             <div class="setting-info">
-              <div class="setting-label">AI Activity Log</div>
-              <div class="setting-description">View success rates, response times, and errors for all AI features</div>
+              <div data-i18n="text" class="setting-label">AI Activity Log</div>
+              <div data-i18n="text" class="setting-description">View success rates, response times, and errors for all AI features</div>
             </div>
-            <button class="setting-action-btn" id="aiDashboardBtn">View Log</button>
+            <button data-i18n="text" class="setting-action-btn" id="aiDashboardBtn">View Log</button>
           </div>
         </div>
 
         <!-- Smart Folder Sorting -->
         <div class="settings-section">
-          <div class="settings-section-title">Smart Folder Sorting</div>
+          <div data-i18n="text" class="settings-section-title">Smart Folder Sorting</div>
           <div class="setting-item">
             <div class="setting-info">
-              <div class="setting-label">Enable Smart Sort</div>
+              <div data-i18n="text" class="setting-label">Enable Smart Sort</div>
               <div class="setting-description" id="smartSortGateDesc">Suggests and learns which folder to put each download in, based on channel, site, and content patterns</div>
             </div>
             <label class="toggle-switch">
@@ -722,25 +731,25 @@
             <!-- Rule creation sensitivity -->
             <div class="setting-item">
               <div class="setting-info">
-                <div class="setting-label">Create rules automatically</div>
-                <div class="setting-description" id="thresholdDesc">After <strong>5</strong> consistent choices for the same channel or site, offer to create a permanent rule</div>
+                <div data-i18n="text" class="setting-label">Create rules automatically</div>
+                <div data-i18n="text" class="setting-description" id="thresholdDesc">After <strong>5</strong> consistent choices for the same channel or site, offer to create a permanent rule</div>
               </div>
               <select id="smartSortThresholdSelect" class="setting-input" style="width:120px">
-                <option value="3">Quickly (3×)</option>
-                <option value="5" selected>Balanced (5×)</option>
-                <option value="8">Cautious (8×)</option>
-                <option value="15">Never suggest</option>
+                <option data-i18n="text" value="3">Quickly (3×)</option>
+                <option data-i18n="text" value="5" selected>Balanced (5×)</option>
+                <option data-i18n="text" value="8">Cautious (8×)</option>
+                <option data-i18n="text" value="15">Never suggest</option>
               </select>
             </div>
 
             <!-- Active Rules -->
             <div class="setting-item" style="flex-direction:column;align-items:flex-start;gap:8px">
               <div style="display:flex;justify-content:space-between;width:100%;align-items:center">
-                <div class="setting-label">Active sort rules</div>
-                <button class="setting-action-btn setting-action-btn-danger" id="smartSortResetBtn" style="font-size:10px">Clear all data</button>
+                <div data-i18n="text" class="setting-label">Active sort rules</div>
+                <button data-i18n="text" class="setting-action-btn setting-action-btn-danger" id="smartSortResetBtn" style="font-size:10px">Clear all data</button>
               </div>
               <div id="sortRulesList" style="width:100%">
-                <div class="setting-description" style="font-style:italic">No rules yet. Sort a few downloads and rules will appear here.</div>
+                <div data-i18n="text" class="setting-description" style="font-style:italic">No rules yet. Sort a few downloads and rules will appear here.</div>
               </div>
             </div>
 
@@ -749,12 +758,12 @@
 
         <!-- Download Enhancement -->
         <div class="settings-section">
-          <div class="settings-section-title">Download Enhancement</div>
+          <div data-i18n="text" class="settings-section-title">Download Enhancement</div>
           <div class="ai-feature-grid">
             <div class="ai-feature-card">
               <div class="ai-feature-card-body">
-                <div class="ai-feature-label">Auto-Tags</div>
-                <div class="ai-feature-desc">Generate tags from title, description &amp; metadata</div>
+                <div data-i18n="text" class="ai-feature-label">Auto-Tags</div>
+                <div data-i18n="text" class="ai-feature-desc">Generate tags from title, description &amp; metadata</div>
               </div>
               <label class="toggle-switch">
                 <input type="checkbox" id="aiAutoTagsToggle">
@@ -763,8 +772,8 @@
             </div>
             <div class="ai-feature-card">
               <div class="ai-feature-card-body">
-                <div class="ai-feature-label">Title Cleanup</div>
-                <div class="ai-feature-desc">Strip quality tags, site names &amp; junk</div>
+                <div data-i18n="text" class="ai-feature-label">Title Cleanup</div>
+                <div data-i18n="text" class="ai-feature-desc">Strip quality tags, site names &amp; junk</div>
               </div>
               <label class="toggle-switch">
                 <input type="checkbox" id="aiTitleCleanupToggle">
@@ -773,8 +782,8 @@
             </div>
             <div class="ai-feature-card">
               <div class="ai-feature-card-body">
-                <div class="ai-feature-label">Annotation</div>
-                <div class="ai-feature-desc">Write a brief summary to the Eagle notes field</div>
+                <div data-i18n="text" class="ai-feature-label">Annotation</div>
+                <div data-i18n="text" class="ai-feature-desc">Write a brief summary to the Eagle notes field</div>
               </div>
               <label class="toggle-switch">
                 <input type="checkbox" id="aiAnnotationToggle">
@@ -783,8 +792,8 @@
             </div>
             <div class="ai-feature-card">
               <div class="ai-feature-card-body">
-                <div class="ai-feature-label">Smart Rename</div>
-                <div class="ai-feature-desc">Fix garbage filenames (UUIDs, dates, output_final)</div>
+                <div data-i18n="text" class="ai-feature-label">Smart Rename</div>
+                <div data-i18n="text" class="ai-feature-desc">Fix garbage filenames (UUIDs, dates, output_final)</div>
               </div>
               <label class="toggle-switch">
                 <input type="checkbox" id="aiSmartRenameToggle">
@@ -796,13 +805,13 @@
 
         <!-- Library Analysis -->
         <div class="settings-section">
-          <div class="settings-section-title">Library Analysis</div>
+          <div data-i18n="text" class="settings-section-title">Library Analysis</div>
           <div class="setting-item">
             <div class="setting-info">
-              <div class="setting-label">Analyze Library</div>
-              <div class="setting-description" id="analysisMeta">Get an AI summary of your library structure and suggestions for improvement</div>
+              <div data-i18n="text" class="setting-label">Analyze Library</div>
+              <div data-i18n="text" class="setting-description" id="analysisMeta">Get an AI summary of your library structure and suggestions for improvement</div>
             </div>
-            <button class="setting-action-btn" id="analyzeLibraryBtn">Analyze</button>
+            <button data-i18n="text" class="setting-action-btn" id="analyzeLibraryBtn">Analyze</button>
           </div>
 
           <!-- Results card — shown after first analysis, persists across loads -->
@@ -815,7 +824,7 @@
 
             <!-- Suggestions -->
             <div id="libraryReorgSection" style="display:none">
-              <div class="ai-analysis-divider">Suggestions</div>
+              <div data-i18n="text" class="ai-analysis-divider">Suggestions</div>
               <div id="reorgResults" class="reorg-results"></div>
             </div>
 
@@ -827,12 +836,12 @@
       <!-- ADVANCED TAB -->
       <div class="settings-tab-pane" data-pane="advanced">
         <div class="settings-section">
-          <div class="settings-section-title">Queue</div>
+          <div data-i18n="text" class="settings-section-title">Queue</div>
 
           <div class="setting-item">
             <div class="setting-info">
-              <div class="setting-label">Clear Completed on Startup</div>
-              <div class="setting-description">Automatically removes successfully completed downloads from the queue each time the plugin opens</div>
+              <div data-i18n="text" class="setting-label">Clear Completed on Startup</div>
+              <div data-i18n="text" class="setting-description">Automatically removes successfully completed downloads from the queue each time the plugin opens</div>
             </div>
             <label class="toggle-switch">
               <input type="checkbox" id="clearCompletedToggle" checked>
@@ -842,8 +851,8 @@
 
           <div class="setting-item">
             <div class="setting-info">
-              <div class="setting-label">Max Video Bitrate</div>
-              <div class="setting-description">Limits download quality to save disk space. 0 = no limit. Shows a warning above 20 Mbps</div>
+              <div data-i18n="text" class="setting-label">Max Video Bitrate</div>
+              <div data-i18n="text" class="setting-description">Limits download quality to save disk space. 0 = no limit. Shows a warning above 20 Mbps</div>
             </div>
             <div class="slider-row">
               <input type="range" class="setting-slider" id="maxBitrateSlider" min="0" max="100" step="5" value="0">
@@ -853,11 +862,11 @@
         </div>
 
         <div class="settings-section">
-          <div class="settings-section-title">Optional Tools</div>
+          <div data-i18n="text" class="settings-section-title">Optional Tools</div>
           <div class="setting-item">
             <div class="setting-info">
-              <div class="setting-label">Bot Sync Tab</div>
-              <div class="setting-description">Shows Discord and Telegram bot sync settings. When off, bot polling stays disabled</div>
+              <div data-i18n="text" class="setting-label">Bot Sync Tab</div>
+              <div data-i18n="text" class="setting-description">Shows Discord and Telegram bot sync settings. When off, bot polling stays disabled</div>
             </div>
             <label class="toggle-switch">
               <input type="checkbox" id="botSyncFeatureToggle">
@@ -867,35 +876,35 @@
         </div>
 
         <div class="settings-section">
-          <div class="settings-section-title">Network</div>
+          <div data-i18n="text" class="settings-section-title">Network</div>
           <div class="setting-item">
             <div class="setting-info">
-              <div class="setting-label">Proxy</div>
-              <div class="setting-description">Route all downloads through a proxy. Useful for geo-blocked content or VPN setups (e.g. socks5://127.0.0.1:1080)</div>
+              <div data-i18n="text" class="setting-label">Proxy</div>
+              <div data-i18n="text" class="setting-description">Route all downloads through a proxy. Useful for geo-blocked content or VPN setups (e.g. socks5://127.0.0.1:1080)</div>
             </div>
             <input type="text" id="proxyUrlInput" class="setting-input" placeholder="socks5://host:port" style="width:200px">
           </div>
         </div>
 
         <div class="settings-section">
-          <div class="settings-section-title">Authentication</div>
+          <div data-i18n="text" class="settings-section-title">Authentication</div>
 
           <div class="setting-item">
             <div class="setting-info">
-              <div class="setting-label">Cookie Authentication</div>
-              <div class="setting-description">Uses your browser cookies to access age-restricted, private, or members-only videos that require a logged-in session</div>
+              <div data-i18n="text" class="setting-label">Cookie Authentication</div>
+              <div data-i18n="text" class="setting-description">Uses your browser cookies to access age-restricted, private, or members-only videos that require a logged-in session</div>
             </div>
             <select id="cookieMethodSelect" class="setting-select">
-              <option value="none">Off</option>
-              <option value="browser">Browser</option>
-              <option value="file">Cookie File</option>
+              <option data-i18n="text" value="none">Off</option>
+              <option data-i18n="text" value="browser">Browser</option>
+              <option data-i18n="text" value="file">Cookie File</option>
             </select>
           </div>
 
           <div class="setting-item cookie-browser-setting" id="cookieBrowserSetting" style="display: none;">
             <div class="setting-info">
-              <div class="setting-label">Select Browser</div>
-              <div class="setting-description">Cookies are read from your browser automatically. <span id="cookieBrowserHint" class="text-muted"></span></div>
+              <div data-i18n="text" class="setting-label">Select Browser</div>
+              <div data-i18n="text" class="setting-description">Cookies are read from your browser automatically. <span id="cookieBrowserHint" class="text-muted"></span></div>
             </div>
             <div class="browser-picker" id="browserPicker"></div>
             <div class="cookie-status" id="cookieStatus"></div>
@@ -908,41 +917,41 @@
             </div>
             <div class="cookie-add-row" id="cookieAddRow" style="display:none">
               <input type="text" id="cookieAddInput" class="setting-input" placeholder="domain.com" style="flex:1;font-size:11px">
-              <button type="button" class="action-btn" id="cookieAddConfirm" style="font-size:11px;padding:4px 10px">Add</button>
+              <button data-i18n="text" type="button" class="action-btn" id="cookieAddConfirm" style="font-size:11px;padding:4px 10px">Add</button>
             </div>
           </div>
 
           <div class="setting-item cookie-path-setting" id="cookiePathSetting" style="display: none;">
             <div class="setting-info">
-              <div class="setting-label">Cookies File Path</div>
-              <div class="setting-description">Netscape format .txt file. <a href="https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp" target="_blank" class="inline-link">How to export</a></div>
+              <div data-i18n="text" class="setting-label">Cookies File Path</div>
+              <div data-i18n="text" class="setting-description">Netscape format .txt file. <a data-i18n="text" href="https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp" target="_blank" class="inline-link">How to export</a></div>
             </div>
             <div class="cookie-path-row">
               <input type="text" id="cookiesPathInput" class="setting-input" placeholder="C:\path\to\cookies.txt">
-              <button class="action-btn" id="browseCookiesBtn">Browse</button>
+              <button data-i18n="text" class="action-btn" id="browseCookiesBtn">Browse</button>
             </div>
           </div>
         </div>
 
         <div class="settings-section">
-          <div class="settings-section-title">Maintenance</div>
+          <div data-i18n="text" class="settings-section-title">Maintenance</div>
           <div class="setting-item">
             <div class="setting-info">
-              <div class="setting-label">Uninstall Dependencies</div>
-              <div class="setting-description">Removes yt-dlp, FFmpeg, and Deno from disk. They will be re-downloaded on next launch if needed</div>
+              <div data-i18n="text" class="setting-label">Uninstall Dependencies</div>
+              <div data-i18n="text" class="setting-description">Removes yt-dlp, FFmpeg, and Deno from disk. They will be re-downloaded on next launch if needed</div>
             </div>
-            <button class="action-btn warning" id="uninstallDepsBtn">Uninstall</button>
+            <button data-i18n="text" class="action-btn warning" id="uninstallDepsBtn">Uninstall</button>
           </div>
         </div>
 
         <div class="settings-section">
-          <div class="settings-section-title">Data</div>
+          <div data-i18n="text" class="settings-section-title">Data</div>
           <div class="setting-item">
             <div class="setting-info">
-              <div class="setting-label">Collection Statistics</div>
-              <div class="setting-description">View detailed stats about your downloads — sites, formats, timeline, source health, and more</div>
+              <div data-i18n="text" class="setting-label">Collection Statistics</div>
+              <div data-i18n="text" class="setting-description">View detailed stats about your downloads — sites, formats, timeline, source health, and more</div>
             </div>
-            <button class="action-btn" id="openCollectionStatsBtn" onclick="toggleCollectionStats()">View Stats</button>
+            <button data-i18n="text" class="action-btn" id="openCollectionStatsBtn" onclick="toggleCollectionStats()">View Stats</button>
           </div>
         </div>
       </div>
@@ -952,7 +961,7 @@
         <!-- Header: Enable -->
         <div class="setting-item">
           <div class="setting-info">
-            <div class="setting-label">Bot Sync</div>
+            <div data-i18n="text" class="setting-label">Bot Sync</div>
             <div class="setting-description">Automatically checks your Discord/Telegram bot for video URLs every 30 seconds while the plugin is open</div>
           </div>
           <label class="toggle-switch">
@@ -963,7 +972,7 @@
 
         <div class="setting-item">
           <div class="setting-info">
-            <div class="setting-label">Auto-Queue</div>
+            <div data-i18n="text" class="setting-label">Auto-Queue</div>
             <div class="setting-description">Skip confirmation — queue new URLs immediately</div>
           </div>
           <label class="toggle-switch">
@@ -974,7 +983,7 @@
 
         <div class="setting-item">
           <div class="setting-info">
-            <div class="setting-label">Notification Sound</div>
+            <div data-i18n="text" class="setting-label">Notification Sound</div>
             <div class="setting-description">Play a sound when new URLs arrive</div>
           </div>
           <label class="toggle-switch">
@@ -1048,7 +1057,7 @@
               <div class="setting-info">
                 <div class="setting-label">Test Connection</div>
               </div>
-              <button class="action-btn" id="testDiscordBtn">Test</button>
+              <button data-i18n="text" class="action-btn" id="testDiscordBtn">Test</button>
             </div>
 
             <div class="bot-sync-guide" id="discordGuide" style="display:none">
@@ -1066,7 +1075,7 @@
                 <li>Right-click your name &gt; <strong>Copy User ID</strong> &mdash; paste above</li>
                 <li>Open a DM with your bot (find it in the server member list) and send video links there</li>
               </ol>
-              <button type="button" class="bot-sync-guide-close" onclick="this.parentElement.style.display='none';document.getElementById('discordSetupGuideBtn').textContent='Setup guide'">Close</button>
+              <button data-i18n="text" type="button" class="bot-sync-guide-close" onclick="this.parentElement.style.display='none';document.getElementById('discordSetupGuideBtn').textContent='Setup guide'">Close</button>
             </div>
           </div>
         </div>
@@ -1091,7 +1100,7 @@
               <div class="setting-info">
                 <div class="setting-label">Test Connection</div>
               </div>
-              <button class="action-btn" id="testTelegramBtn">Test</button>
+              <button data-i18n="text" class="action-btn" id="testTelegramBtn">Test</button>
             </div>
 
             <div class="bot-sync-guide" id="telegramGuide" style="display:none">
@@ -1104,7 +1113,7 @@
                 <li>For channels: add bot as admin with <strong>Post Messages</strong> permission</li>
                 <li>Send a message and the bot will see it</li>
               </ol>
-              <button type="button" class="bot-sync-guide-close" onclick="this.parentElement.style.display='none';document.getElementById('telegramSetupGuideBtn').textContent='Setup guide'">Close</button>
+              <button data-i18n="text" type="button" class="bot-sync-guide-close" onclick="this.parentElement.style.display='none';document.getElementById('telegramSetupGuideBtn').textContent='Setup guide'">Close</button>
             </div>
           </div>
         </div>
@@ -1149,7 +1158,7 @@
           <div class="bot-sync-error-log" id="botSyncErrorLog" style="display:none">
             <div class="bot-sync-error-log-header">
               <span>Errors</span>
-              <button type="button" id="botSyncClearErrorBtn">Clear</button>
+              <button data-i18n="text" type="button" id="botSyncClearErrorBtn">Clear</button>
             </div>
             <div id="botSyncErrorEntries"></div>
           </div>
@@ -1157,8 +1166,8 @@
           <!-- URL Log -->
           <div class="bot-sync-log-controls">
             <div class="bot-sync-log-filter-pills" id="botSyncLogFilterPills">
-              <button type="button" class="history-filter-btn active" data-filter="all">All</button>
-              <button type="button" class="history-filter-btn" data-filter="pending">Pending</button>
+              <button data-i18n="text" type="button" class="history-filter-btn active" data-filter="all">All</button>
+              <button data-i18n="text" type="button" class="history-filter-btn" data-filter="pending">Pending</button>
               <button type="button" class="history-filter-btn" data-filter="queued">Queued</button>
               <button type="button" class="history-filter-btn" data-filter="dismissed">Dismissed</button>
               <button type="button" class="history-filter-btn" data-filter="duplicate">Duplicate</button>
@@ -1177,8 +1186,8 @@
       <div class="settings-tab-pane" data-pane="developer">
         <div class="setting-item">
           <div class="setting-info">
-            <div class="setting-label">Developer Tools</div>
-            <div class="setting-description">Opens Chrome DevTools for debugging. Plugin must be restarted after toggling</div>
+            <div data-i18n="text" class="setting-label">Developer Tools</div>
+            <div data-i18n="text" class="setting-description">Opens Chrome DevTools for debugging. Plugin must be restarted after toggling</div>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" id="devToolsToggle">
@@ -1187,14 +1196,14 @@
         </div>
 
         <div class="dev-actions">
-          <button class="dev-btn" id="openDevToolsBtn">
+          <button data-i18n="text" class="dev-btn" id="openDevToolsBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="16 18 22 12 16 6"></polyline>
               <polyline points="8 6 2 12 8 18"></polyline>
             </svg>
             Open DevTools Now
           </button>
-          <button class="dev-btn" id="resetLegalBtn">
+          <button data-i18n="text" class="dev-btn" id="resetLegalBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
               <path d="M21 3v5h-5"></path>
@@ -1209,7 +1218,7 @@
       <!-- FEEDBACK TAB -->
       <div class="settings-tab-pane" data-pane="feedback">
         <div class="feedback-actions">
-          <button class="feedback-btn" id="emailBugBtn">
+          <button data-i18n="text" class="feedback-btn" id="emailBugBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
               <path d="M8 2l1.88 1.88M14.12 3.88L16 2M9 7.13v-1a3 3 0 0 1 6 0v1"/>
               <path d="M5 10c0-1 .8-3 4-3h6c3.2 0 4 2 4 3v4c0 4-3 7-7 7s-7-3-7-7z"/>
@@ -1217,7 +1226,7 @@
             </svg>
             Report Bug
           </button>
-          <button class="feedback-btn" id="emailSuggestBtn">
+          <button data-i18n="text" class="feedback-btn" id="emailSuggestBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
               <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
             </svg>
@@ -1255,7 +1264,7 @@
         <div class="footer-section">
           <div class="footer-title" id="footerVersion">Video Downloader v3.1.1</div>
           <div class="footer-links">
-            <button class="footer-link" id="viewLegalBtn">View Terms</button>
+            <button data-i18n="text" class="footer-link" id="viewLegalBtn">View Terms</button>
             <span class="footer-divider">•</span>
             <a class="footer-link" href="https://github.com/yt-dlp/yt-dlp" target="_blank">Powered by yt-dlp</a>
           </div>
@@ -1282,23 +1291,23 @@
           <line x1="3" y1="12" x2="3.01" y2="12"></line>
           <line x1="3" y1="18" x2="3.01" y2="18"></line>
         </svg>
-        <h3>Playlist Detected</h3>
+        <h3 data-i18n="text">Playlist Detected</h3>
       </div>
       <div class="modal-body">
-        <p class="playlist-info">This URL contains <strong id="playlistCount">0</strong> videos.</p>
-        <p class="playlist-question">What would you like to do?</p>
+        <p data-i18n="text" class="playlist-info">This URL contains <strong id="playlistCount">0</strong> videos.</p>
+        <p data-i18n="text" class="playlist-question">What would you like to do?</p>
         <div class="playlist-preview" id="playlistPreview">
           <div class="playlist-preview-header">
-            <span>Videos in playlist:</span>
+            <span data-i18n="text">Videos in playlist:</span>
             <button type="button" class="toggle-preview-btn" id="togglePreviewBtn">Show</button>
           </div>
           <div class="playlist-preview-list" id="playlistPreviewList"></div>
         </div>
       </div>
       <div class="modal-actions">
-        <button type="button" class="modal-btn secondary" id="playlistCancelBtn">Cancel</button>
-        <button type="button" class="modal-btn secondary" id="playlistFirstBtn">First Only</button>
-        <button type="button" class="modal-btn primary" id="playlistAllBtn">Download All</button>
+        <button data-i18n="text" type="button" class="modal-btn secondary" id="playlistCancelBtn">Cancel</button>
+        <button data-i18n="text" type="button" class="modal-btn secondary" id="playlistFirstBtn">First Only</button>
+        <button data-i18n="text" type="button" class="modal-btn primary" id="playlistAllBtn">Download All</button>
       </div>
     </div>
   </div>
@@ -1312,11 +1321,11 @@
           <line x1="12" y1="12" x2="12" y2="21"></line>
           <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path>
         </svg>
-        <h3>Compress Videos</h3>
+        <h3 data-i18n="text">Compress Videos</h3>
         <select class="reencode-quality-select" id="reencodeQuality" title="Encoding quality">
-          <option value="quality">Quality</option>
-          <option value="balanced" selected>Balanced</option>
-          <option value="small">Small</option>
+          <option data-i18n="text" value="quality">Quality</option>
+          <option data-i18n="text" value="balanced" selected>Balanced</option>
+          <option data-i18n="text" value="small">Small</option>
         </select>
       </div>
       <div class="modal-body">
@@ -1324,11 +1333,11 @@
         <div class="reencode-progress" id="reencodeProgress"></div>
       </div>
       <div class="modal-actions">
-        <button type="button" class="modal-btn secondary" id="reencodeScanBtn">Scan Library</button>
-        <button type="button" class="modal-btn secondary" id="reencodeSelectAllBtn">Select All</button>
+        <button data-i18n="text" type="button" class="modal-btn secondary" id="reencodeScanBtn">Scan Library</button>
+        <button data-i18n="text" type="button" class="modal-btn secondary" id="reencodeSelectAllBtn">Select All</button>
         <span class="modal-actions-spacer"></span>
-        <button type="button" class="modal-btn secondary" id="reencodeCancelBtn">Cancel</button>
-        <button type="button" class="modal-btn primary" id="reencodeStartBtn">Compress</button>
+        <button data-i18n="text" type="button" class="modal-btn secondary" id="reencodeCancelBtn">Cancel</button>
+        <button data-i18n="text" type="button" class="modal-btn primary" id="reencodeStartBtn">Compress</button>
       </div>
     </div>
   </div>
@@ -1342,7 +1351,7 @@
           <line x1="12" y1="16" x2="12" y2="12"></line>
           <line x1="12" y1="8" x2="12.01" y2="8"></line>
         </svg>
-        <h3>Terms of Use</h3>
+        <h3 data-i18n="text">Terms of Use</h3>
       </div>
       <div class="legal-body">
         <h4>Welcome to Video Downloader</h4>
@@ -1393,8 +1402,8 @@
         </div>
       </div>
       <div class="legal-actions">
-        <button class="modal-btn secondary" id="legalDeclineBtn">Decline</button>
-        <button class="modal-btn primary" id="legalAcceptBtn">I Agree</button>
+        <button data-i18n="text" class="modal-btn secondary" id="legalDeclineBtn">Decline</button>
+        <button data-i18n="text" class="modal-btn primary" id="legalAcceptBtn">I Agree</button>
       </div>
     </div>
   </div>
@@ -1406,13 +1415,13 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
         </svg>
-        <h3>Bot Sync</h3>
+        <h3 data-i18n="text">Bot Sync</h3>
         <span id="botSyncSourceBadges"></span>
       </div>
       <div class="modal-body">
         <p class="bot-sync-info">Found <strong id="botSyncCount">0</strong> new URLs</p>
         <div class="bot-sync-controls">
-          <label class="bot-sync-select-all">
+          <label data-i18n="text" class="bot-sync-select-all">
             <input type="checkbox" id="botSyncSelectAll" checked> Select All
           </label>
         </div>
@@ -1437,20 +1446,20 @@
           <path d="M2 17l10 5 10-5"></path>
           <path d="M2 12l10 5 10-5"></path>
         </svg>
-        <h3>AI Dashboard</h3>
+        <h3 data-i18n="text">AI Dashboard</h3>
       </div>
       <div class="modal-body">
         <div class="ai-dash-stats" id="aiDashStats"></div>
         <div class="ai-dash-log-header">
-          <span>Activity Log</span>
-          <button class="ai-dash-clear-btn" id="aiDashClearBtn">Clear</button>
+          <span data-i18n="text">Activity Log</span>
+          <button data-i18n="text" class="ai-dash-clear-btn" id="aiDashClearBtn">Clear</button>
         </div>
         <div class="ai-dash-log" id="aiDashLog">
-          <div class="ai-dash-empty">No AI activity yet. Enable AI features and download a video.</div>
+          <div data-i18n="text" class="ai-dash-empty">No AI activity yet. Enable AI features and download a video.</div>
         </div>
       </div>
       <div class="modal-actions">
-        <button type="button" class="modal-btn secondary" id="aiDashboardCloseBtn">Close</button>
+        <button data-i18n="text" type="button" class="modal-btn secondary" id="aiDashboardCloseBtn">Close</button>
       </div>
     </div>
   </div>
@@ -1463,15 +1472,15 @@
           <line x1="12" y1="9" x2="12" y2="13"></line>
           <line x1="12" y1="17" x2="12.01" y2="17"></line>
         </svg>
-        <h3 id="confirmationTitle">Confirm Action</h3>
+        <h3 data-i18n="text" id="confirmationTitle">Confirm Action</h3>
       </div>
       <div class="confirmation-body">
-        <p id="confirmationMessage">Are you sure?</p>
+        <p data-i18n="text" id="confirmationMessage">Are you sure?</p>
         <p class="confirmation-detail" id="confirmationDetail"></p>
       </div>
       <div class="confirmation-actions">
-        <button class="modal-btn secondary" id="confirmationCancelBtn">Cancel</button>
-        <button class="modal-btn warning" id="confirmationConfirmBtn">Confirm</button>
+        <button data-i18n="text" class="modal-btn secondary" id="confirmationCancelBtn">Cancel</button>
+        <button data-i18n="text" class="modal-btn warning" id="confirmationConfirmBtn">Confirm</button>
       </div>
     </div>
   </div>
@@ -1496,7 +1505,7 @@
       <div class="modal-actions">
         <button type="button" class="modal-btn secondary" id="siteProfilesResetBtn">Reset All</button>
         <span class="modal-actions-spacer"></span>
-        <button type="button" class="modal-btn secondary" id="siteProfilesCloseBtn">Close</button>
+        <button data-i18n="text" type="button" class="modal-btn secondary" id="siteProfilesCloseBtn">Close</button>
       </div>
     </div>
   </div>
@@ -1510,11 +1519,11 @@
           <polyline points="7 10 12 15 17 10"></polyline>
           <line x1="12" y1="15" x2="12" y2="3"></line>
         </svg>
-        <h3>Setup Required</h3>
+        <h3 data-i18n="text">Setup Required</h3>
       </div>
 
       <div class="install-body">
-        <p class="install-intro">This plugin needs these tools to download videos. Click below to install them automatically.</p>
+        <p data-i18n="text" class="install-intro">This plugin needs these tools to download videos. Click below to install them automatically.</p>
 
         <div class="install-items">
           <!-- yt-dlp -->
@@ -1527,10 +1536,10 @@
             </div>
             <div class="install-item-info">
               <div class="install-item-name">yt-dlp <span class="install-item-size">~18 MB</span></div>
-              <div class="install-item-desc">Download engine for 1000+ sites</div>
+              <div data-i18n="text" class="install-item-desc">Download engine for 1000+ sites</div>
             </div>
             <div class="install-item-status" id="ytdlpStatus">
-              <span class="status-pending">Pending</span>
+              <span data-i18n="text" class="status-pending">Pending</span>
             </div>
           </div>
 
@@ -1552,13 +1561,13 @@
                     <line x1="12" y1="16" x2="12" y2="12"></line>
                     <line x1="12" y1="8" x2="12.01" y2="8"></line>
                   </svg>
-                  <span class="tooltip-text">Recommended: Install Eagle's official FFmpeg plugin instead for better integration and shared usage across plugins</span>
+                  <span data-i18n="text" class="tooltip-text">Recommended: Install Eagle's official FFmpeg plugin instead for better integration and shared usage across plugins</span>
                 </span>
               </div>
-              <div class="install-item-desc">Audio extraction & format conversion</div>
+              <div data-i18n="text" class="install-item-desc">Audio extraction & format conversion</div>
             </div>
             <div class="install-item-status" id="ffmpegStatus">
-              <span class="status-pending">Pending</span>
+              <span data-i18n="text" class="status-pending">Pending</span>
             </div>
           </div>
 
@@ -1574,19 +1583,19 @@
             <div class="install-item-info">
               <div class="install-item-name">
                 Deno <span class="install-item-size">~118 MB</span>
-                <span class="install-required-badge">Required</span>
+                <span data-i18n="text" class="install-required-badge">Required</span>
               </div>
-              <div class="install-item-desc">JavaScript runtime for YouTube downloads</div>
+              <div data-i18n="text" class="install-item-desc">JavaScript runtime for YouTube downloads</div>
             </div>
             <div class="install-item-status" id="denoStatus">
-              <span class="status-pending">Pending</span>
+              <span data-i18n="text" class="status-pending">Pending</span>
             </div>
           </div>
         </div>
 
         <!-- Progress Section (hidden initially) -->
         <div class="install-progress" id="installProgress" style="display: none;">
-          <div class="progress-label" id="installProgressLabel">Preparing...</div>
+          <div data-i18n="text" class="progress-label" id="installProgressLabel">Preparing...</div>
           <div class="progress-bar-container">
             <div class="progress-bar" id="installProgressBar"></div>
           </div>
@@ -1605,16 +1614,16 @@
 
         <!-- Error Message (hidden initially) -->
         <div class="install-error" id="installError" style="display: none;">
-          <div class="error-title">Installation Failed</div>
+          <div data-i18n="text" class="error-title">Installation Failed</div>
           <div class="error-message" id="installErrorMessage"></div>
           <div class="error-help">
-            <a href="#" id="manualInstallLink">Manual installation guide</a>
+            <a data-i18n="text" href="#" id="manualInstallLink">Manual installation guide</a>
           </div>
         </div>
       </div>
 
       <div class="install-actions" id="installActions">
-        <button class="modal-btn primary" id="installStartBtn">
+        <button data-i18n="text" class="modal-btn primary" id="installStartBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
@@ -1635,8 +1644,8 @@
           <p><strong>Recommended:</strong> Use Eagle's official FFmpeg plugin for better integration and shared usage across plugins.</p>
         </div>
         <div class="ffmpeg-action-buttons">
-          <button class="modal-btn secondary" id="installCancelBtn">Cancel</button>
-          <button class="modal-btn primary" id="installAnywayBtn">
+          <button data-i18n="text" class="modal-btn secondary" id="installCancelBtn">Cancel</button>
+          <button data-i18n="text" class="modal-btn primary" id="installAnywayBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
@@ -1649,7 +1658,7 @@
 
       <!-- Success Actions (hidden initially) -->
       <div class="install-success-actions" id="installSuccessActions" style="display: none;">
-        <button class="modal-btn primary" id="installDoneBtn">
+        <button data-i18n="text" class="modal-btn primary" id="installDoneBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
@@ -1668,58 +1677,58 @@
           <path d="M9.09 9a3 3 0 1 1 5.83 1c0 1.5-2.5 2-2.92 3"></path>
           <circle cx="12" cy="17" r="0.5" fill="currentColor"></circle>
         </svg>
-        <h3>How to Use</h3>
+        <h3 data-i18n="text">How to Use</h3>
         <button class="close-btn" id="closeHelpBtn" aria-label="Close help">×</button>
       </div>
       <div class="help-body">
         <div class="help-step">
           <div class="help-step-number">1</div>
           <div class="help-step-content">
-            <div class="help-step-title">Copy a video URL</div>
-            <div class="help-step-desc">Copy any video URL from YouTube, Vimeo, Twitter, TikTok, or 1000+ other sites</div>
+            <div data-i18n="text" class="help-step-title">Copy a video URL</div>
+            <div data-i18n="text" class="help-step-desc">Copy any video URL from YouTube, Vimeo, Twitter, TikTok, or 1000+ other sites</div>
           </div>
         </div>
         <div class="help-step">
           <div class="help-step-number">2</div>
           <div class="help-step-content">
-            <div class="help-step-title">Paste it here</div>
-            <div class="help-step-desc">The URL will auto-detect from your clipboard, or click the paste button</div>
+            <div data-i18n="text" class="help-step-title">Paste it here</div>
+            <div data-i18n="text" class="help-step-desc">The URL will auto-detect from your clipboard, or click the paste button</div>
           </div>
         </div>
         <div class="help-step">
           <div class="help-step-number">3</div>
           <div class="help-step-content">
-            <div class="help-step-title">Choose format & quality</div>
-            <div class="help-step-desc">Select MP4 (video) or MP3 (audio only), then pick your quality</div>
+            <div data-i18n="text" class="help-step-title">Choose format & quality</div>
+            <div data-i18n="text" class="help-step-desc">Select MP4 (video) or MP3 (audio only), then pick your quality</div>
           </div>
         </div>
         <div class="help-step">
           <div class="help-step-number">4</div>
           <div class="help-step-content">
-            <div class="help-step-title">Click download</div>
-            <div class="help-step-desc">The video will be downloaded and added directly to your Eagle library</div>
+            <div data-i18n="text" class="help-step-title">Click download</div>
+            <div data-i18n="text" class="help-step-desc">The video will be downloaded and added directly to your Eagle library</div>
           </div>
         </div>
         <div class="help-step">
           <div class="help-step-number">5</div>
           <div class="help-step-content">
-            <div class="help-step-title">Repair missing thumbnails</div>
-            <div class="help-step-desc">Select Eagle items, then use the image icon in the title bar to fetch thumbnails for items that are missing one</div>
+            <div data-i18n="text" class="help-step-title">Repair missing thumbnails</div>
+            <div data-i18n="text" class="help-step-desc">Select Eagle items, then use the image icon in the title bar to fetch thumbnails for items that are missing one</div>
           </div>
         </div>
         <div class="help-tips">
-          <div class="help-tips-title">Tips</div>
+          <div data-i18n="text" class="help-tips-title">Tips</div>
           <ul>
-            <li><strong>More Options:</strong> Add tags, choose folders, or set a custom name</li>
-            <li><strong>Playlists:</strong> Paste a playlist URL to download multiple videos</li>
-            <li><strong>Duplicates:</strong> History and Eagle matches warn before another copy is queued</li>
-            <li><strong>History:</strong> Click the clock icon to search downloads, retry failed items, or re-queue old links</li>
-            <li><strong>Settings:</strong> Enable auto-download, cookies for restricted content, and more</li>
+            <li data-i18n="text"><strong data-i18n="text">More Options:</strong> Add tags, choose folders, or set a custom name</li>
+            <li data-i18n="text"><strong data-i18n="text">Playlists:</strong> Paste a playlist URL to download multiple videos</li>
+            <li data-i18n="text"><strong data-i18n="text">Duplicates:</strong> History and Eagle matches warn before another copy is queued</li>
+            <li data-i18n="text"><strong data-i18n="text">History:</strong> Click the clock icon to search downloads, retry failed items, or re-queue old links</li>
+            <li data-i18n="text"><strong data-i18n="text">Settings:</strong> Enable auto-download, cookies for restricted content, and more</li>
           </ul>
         </div>
       </div>
       <div class="help-actions">
-        <button class="modal-btn primary" id="helpGotItBtn">Got it!</button>
+        <button data-i18n="text" class="modal-btn primary" id="helpGotItBtn">Got it!</button>
       </div>
     </div>
   </div>
@@ -1728,7 +1737,7 @@
   <div class="stats-modal-overlay" id="statsModal">
     <div class="stats-modal">
       <div class="stats-modal-header">
-        <h2>Collection Statistics</h2>
+        <h2 data-i18n="text">Collection Statistics</h2>
         <button class="close-btn" id="closeStatsBtn" aria-label="Close stats">×</button>
       </div>
       <div class="stats-modal-body" id="collectionStatsContent"></div>
