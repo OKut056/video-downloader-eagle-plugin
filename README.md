@@ -4,9 +4,9 @@
 
 这是 [Karasuda9/video-downloader-eagle-plugin](https://github.com/Karasuda9/video-downloader-eagle-plugin) 的个人维护 fork，由 `OKut056` 在原项目基础上继续维护和增强。
 
-当前版本：`3.1.1`
+当前版本：`3.1.2`
 
-[下载插件 ZIP](https://github.com/OKut056/video-downloader-eagle-plugin/archive/refs/heads/main.zip) · [安装步骤](#安装) · [开发源码与文档](https://github.com/OKut056/video-downloader-eagle-plugin/tree/codex/video-downloader-clean-upload#readme)
+[下载插件 ZIP](https://github.com/OKut056/video-downloader-eagle-plugin/releases/latest/download/Video-Downloader-Eagle.zip) · [版本发布记录](https://github.com/OKut056/video-downloader-eagle-plugin/releases) · [开发文档](#开发与维护)
 
 ## 本 fork 的增强
 
@@ -39,7 +39,7 @@
 
 ## 安装
 
-1. [下载插件 ZIP](https://github.com/OKut056/video-downloader-eagle-plugin/archive/refs/heads/main.zip)。
+1. 在 [GitHub Releases](https://github.com/OKut056/video-downloader-eagle-plugin/releases/latest) 的 **Assets** 下载 `Video-Downloader-Eagle.zip`。
 2. 解压 ZIP。
 3. 在 Eagle 的本地插件/开发者插件功能中加载解压后的目录。
 4. 打开 `Video Downloader - dev`。
@@ -69,12 +69,12 @@ logo.png                     插件图标
 modules/                     下载、解析、认证、安装与智能整理模块
 ```
 
-## 维护与发布
+## 开发与维护
 
 提交、推送和 PR 的目标均为 [OKut056/video-downloader-eagle-plugin](https://github.com/OKut056/video-downloader-eagle-plugin)。本地开发仓库使用 `fork` 远程推送，`origin` 用于读取原作者仓库。
 
-- [`main`](https://github.com/OKut056/video-downloader-eagle-plugin/tree/main) 提供可直接安装的插件。
-- [`codex/video-downloader-clean-upload`](https://github.com/OKut056/video-downloader-eagle-plugin/tree/codex/video-downloader-clean-upload) 保存开发源码、测试和开发文档，包括 [Cookie 路由说明](https://github.com/OKut056/video-downloader-eagle-plugin/blob/codex/video-downloader-clean-upload/docs/REQ-AUTO-COOKIE-ROUTING.md)。
+- `main` 保存源码、测试和文档。可安装的插件包在 GitHub Releases 发布。
+- [项目结构](docs/ARCHITECTURE.md) · [测试清单](docs/TESTING.md) · [Cookie 路由说明](docs/REQ-AUTO-COOKIE-ROUTING.md) · [开发与发布约定](AGENTS.md)
 
 ## 上游与许可证
 

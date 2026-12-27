@@ -1,0 +1,81 @@
+{
+  "expectedScripts": [
+    "eagle:open",
+    "eagle:preflight",
+    "eagle:smoke",
+    "eagle:suite",
+    "eagle:preview",
+    "eagle:thumbnail",
+    "eagle:health"
+  ],
+  "requiredFiles": [
+    "index.html",
+    "styles.css"
+  ],
+  "forbiddenFiles": [
+    "tests/fixtures/metadata-canaries.private.local.json",
+    "bot-token.json",
+    ".env"
+  ],
+  "dependencies": [
+    {
+      "id": "yt-dlp",
+      "path": "yt-dlp.exe",
+      "args": ["--version"],
+      "versionPattern": "^20\\d{2}",
+      "required": true,
+      "timeoutMs": 10000
+    },
+    {
+      "id": "ffmpeg",
+      "path": "ffmpeg.exe",
+      "args": ["-version"],
+      "versionPattern": "ffmpeg",
+      "required": false,
+      "timeoutMs": 10000
+    }
+  ],
+  "onboarding": {
+    "firstRunForbiddenFiles": [
+      "dev-log.txt",
+      "dev-state.json",
+      "queue.json",
+      "cache"
+    ],
+    "requiredSettings": [
+      {
+        "id": "settings-schema",
+        "file": "settings.defaults.json",
+        "path": "schemaVersion",
+        "required": false
+      }
+    ]
+  },
+  "botChecks": [
+    {
+      "id": "discord-bot",
+      "configFiles": [
+        "bot-config.json",
+        "settings.json"
+      ],
+      "requiredConfig": false,
+      "requiredEnv": [
+        "DISCORD_BOT_TOKEN"
+      ],
+      "requireEnvNow": false
+    }
+  ],
+  "liveChecks": [
+    {
+      "id": "renderer-self-check",
+      "js": "(() => window.runDashboardSelfCheck ? window.runDashboardSelfCheck() : { ok:false, error:'runDashboardSelfCheck missing' })()",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "bot-self-check",
+      "js": "(() => window.runBotSelfCheck ? window.runBotSelfCheck() : { ok:true, skipped:true, reason:'runBotSelfCheck missing' })()",
+      "required": false,
+      "timeoutMs": 30000
+    }
+  ]
+}

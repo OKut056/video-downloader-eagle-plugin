@@ -719,7 +719,7 @@ let settings = {
   tutorialShown: false
 };
 
-const PLUGIN_VERSION = 'v3.1.1';
+const PLUGIN_VERSION = 'v3.1.2';
 
 const SETTINGS_SCHEMA_VERSION = 2;
 const HISTORY_SCHEMA_VERSION = 4;
