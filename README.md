@@ -11,7 +11,9 @@
 - 增强 X/Twitter 图片与视频下载，支持常规解析失败后的可信回退。
 - 只接受受信任的 X 媒体 CDN，降低下载到错误内容的风险。
 - X 图片自动请求原始尺寸，改善图片帖下载质量。
+- X 图片原始尺寸请求遇到服务器错误时，可回退到同一张图片的大图版本。
 - 根据作者、账号、帖子内容和发布时间生成更清晰的文件名。
+- 保留图片和视频名称中的英文句点。直链视频从 URL 取名时只移除最末尾的文件扩展名。
 - 改进媒体类型判断，避免把网页、JSON、缩略图或损坏文件当成视频导入。
 - 加强限流、网络故障、鉴权失败、过期 Cookie 和失败重试处理。
 - 改进 Smart Sort、历史记录、缩略图缓存和重复链接识别。
@@ -64,6 +66,13 @@ script.js                    队列、设置、历史和 Eagle 交互
 logo.png                     插件图标
 modules/                     下载、解析、认证、安装与智能整理模块
 ```
+
+## 维护与发布
+
+提交、推送和 PR 的目标均为 [OKut056/video-downloader-eagle-plugin](https://github.com/OKut056/video-downloader-eagle-plugin)。本地开发仓库使用 `fork` 远程推送，`origin` 用于读取原作者仓库。
+
+- [`main`](https://github.com/OKut056/video-downloader-eagle-plugin/tree/main) 提供可直接安装的插件。
+- [`codex/video-downloader-clean-upload`](https://github.com/OKut056/video-downloader-eagle-plugin/tree/codex/video-downloader-clean-upload) 保存开发源码、测试和开发文档，包括 [Cookie 路由说明](https://github.com/OKut056/video-downloader-eagle-plugin/blob/codex/video-downloader-clean-upload/docs/REQ-AUTO-COOKIE-ROUTING.md)。
 
 ## 上游与许可证
 

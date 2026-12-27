@@ -1,6 +1,8 @@
 const https = require('https');
 const http = require('http');
 const path = require('path');
+const { execFile } = require('child_process');
+const processRegistry = require('./process-registry');
 
 const DEFAULT_TIMEOUT_MS = 15000;
 const FALLBACK_API_HOSTS = ['api.fxtwitter.com', 'api.vxtwitter.com'];
@@ -146,6 +148,69 @@ function emptyPost(source) {
     createdAt: '',
     thumbnail: ''
   };
+}
+
+function parseXPhotoResponse(output, url) {
+  const post = emptyPost('x-graphql');
+  const id = getXPostId(url);
+  if (!id) return post;
+
+  for (const line of output.split(/\r?\n/)) {
+    // yt-dlp --dump-pages prints response bodies as standalone base64 lines.
+    if (!/^[A-Za-z0-9+/]{32,}={0,2}$/.test(line)) continue;
+    let data;
+    try { data = JSON.parse(Buffer.from(line, 'base64').toString('utf8')); } catch { continue; }
+    const result = data?.data?.tweetResult?.result;
+    const tweet = result?.tweet || result;
+    if (tweet?.rest_id !== id) continue;
+
+    const media = tweet.legacy?.extended_entities?.media;
+    // Only accept explicitly attached photos. Video posters, quoted posts,
+    // and thumbnails from the account or timeline are separate objects.
+    if (!Array.isArray(media) || media.some(item => item?.type !== 'photo')) return post;
+    post.images = uniqueMedia(media
+      .map(item => item.media_url_https)
+      .filter(isTrustedXImageUrl)
+      .map(url => ({ url: getOriginalXImageUrl(url), type: 'image' })));
+    const author = tweet.core?.user_results?.result;
+    post.displayName = author?.core?.name || author?.legacy?.name || '';
+    post.account = author?.core?.screen_name || author?.legacy?.screen_name || '';
+    post.content = tweet.legacy?.full_text || '';
+    post.createdAt = tweet.legacy?.created_at || '';
+    post.thumbnail = post.images[0]?.url || '';
+    return post;
+  }
+  return post;
+}
+
+function resolveAuthenticatedXPhotos(url, options) {
+  if (!isXPostUrl(url) || !options.cookieArgs.length) return Promise.resolve(emptyPost('x-graphql'));
+
+  const args = [
+    '--ignore-config', '--no-playlist', '--skip-download', '--dump-pages',
+    '--socket-timeout', '8', '--retries', '0', '--extractor-retries', '0',
+    '--encoding', 'utf-8', '--user-agent', options.userAgent,
+    ...options.cookieArgs
+  ];
+  if (options.proxyUrl) args.push('--proxy', options.proxyUrl);
+  args.push('https://x.com/i/status/' + getXPostId(url));
+
+  return new Promise(resolve => {
+    const key = options.queueItem ? 'x-photos-' + options.queueItem.id : null;
+    const proc = execFile(options.ytDlpPath, args, {
+      windowsHide: true,
+      timeout: 15000,
+      maxBuffer: 4 * 1024 * 1024
+    }, (error, stdout) => {
+      if (key) processRegistry.unregisterQueueProcess(options.queueItem, key);
+      // Photo posts produce an expected nonzero exit. Never log the raw
+      // response, which can contain data visible only to the signed-in account.
+      resolve(error?.killed || error?.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER'
+        ? emptyPost('x-graphql')
+        : parseXPhotoResponse(stdout, url));
+    });
+    if (key) processRegistry.registerQueueProcess(options.queueItem, key, proc);
+  });
 }
 
 function normalizeSyndicationResponse(data) {
@@ -295,5 +360,7 @@ module.exports = {
   isTrustedXVideoUrl,
   normalizeSyndicationResponse,
   normalizeFallbackApiResponse,
+  parseXPhotoResponse,
+  resolveAuthenticatedXPhotos,
   resolveXPost
 };
