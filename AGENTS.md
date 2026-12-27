@@ -9,6 +9,11 @@ Download videos from YouTube, Vimeo, and 1000+ sites into Eagle via yt-dlp. Fram
 - Video Downloader guide: `C:\Users\popco\AGENTS.d\video-downloader.md`
 - This file is still the closest and most authoritative guide for this plugin.
 
+## Publishing
+
+- Push changes and open pull requests only in the maintainer's fork, [OKut056/video-downloader-eagle-plugin](https://github.com/OKut056/video-downloader-eagle-plugin). In the local development checkout, use the `fork` remote for pushes and keep `origin` for reading upstream.
+- The fork's `main` branch is the installable plugin. Release runtime fixes and the user-facing README there. Keep development source, tests, and developer documentation on `codex/video-downloader-clean-upload` in the same fork.
+
 ## Critical Rules
 
 1. Use `eagle-api` skill for API reference.
